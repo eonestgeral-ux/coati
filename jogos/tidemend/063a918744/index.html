@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tidemend</title>
+<style>
+@font-face{font-family:Titulo;src:url(fontes/Cinzel-Bold.ttf)}
+@font-face{font-family:Texto;src:url(fontes/Alegreya-Regular.otf)}
+@font-face{font-family:Texto;font-weight:700;src:url(fontes/Alegreya-Bold.otf)}
+:root{--tinta:#1d2440;--creme:#fff3dc;--ouro:#ffc95e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#3a98a0;font:17px/1.25 Texto,Georgia,serif;color:var(--creme);touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+[hidden]{display:none!important}
+.placa{background:#1d2440d9;border-radius:3px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+/* régua da maré */
+#regua{position:fixed;left:12px;top:10px;display:flex;gap:8px;pointer-events:none;transition:opacity .5s}
+#regua ol{list-style:none;padding:5px;width:22px;height:128px;display:flex;flex-direction:column;gap:3px}
+#regua li{flex:1;background:#ffffff1f;position:relative;overflow:hidden}
+#regua li i{position:absolute;inset:0;background:linear-gradient(#ffe3a0,#f0a23c);transform:scaleY(0);transform-origin:bottom;transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
+#regua li.feito i{background:linear-gradient(#8fe6cf,#2fa39a)}
+#regua b{font:15px/1 Titulo;align-self:flex-start;padding:7px 9px}
+/* botões */
+#botoes{position:fixed;right:10px;top:8px;display:flex;gap:6px;transition:opacity .5s}
+#botoes button{width:44px;height:44px;display:grid;place-items:center}
+#botoes svg{width:22px;height:22px;fill:none;stroke:var(--creme);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#botoes button.novo::after{content:"";position:absolute;width:9px;height:9px;border-radius:9px;background:var(--ouro);margin:-22px -22px 0 0}
+/* frase de ajuda */
+#dica{position:fixed;left:50%;top:14px;transform:translateX(-50%);max-width:min(54vw,460px);padding:8px 18px 9px;text-align:center;pointer-events:none;transition:opacity .4s;text-wrap:balance}
+#dica.fora{opacity:0}
+/* mão */
+#mao{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;padding:12px 4px 2px;touch-action:pan-x;transition:transform .45s cubic-bezier(.2,.9,.3,1.1),opacity .3s}
+#mao::-webkit-scrollbar{display:none}
+#mao.fora{transform:translate(-50%,120%);opacity:0;pointer-events:none}
+#mao button{flex:none;width:60px;height:60px;position:relative;border-bottom:3px solid var(--r);background:#1d2440cc;transition:transform .18s,background .18s}
+#mao button img{width:54px;height:54px;position:absolute;left:3px;top:0;pointer-events:none}
+#mao button[aria-pressed=true]{transform:translateY(-9px);background:#fff3dce6}
+#mao button span{position:absolute;right:3px;top:2px;font:13px/17px Titulo;min-width:17px;height:17px;background:var(--tinta);color:var(--creme);border-radius:9px;text-align:center;padding:0 4px}
+/* avisos */
+#achado{position:fixed;left:50%;top:22%;transform:translate(-50%,0);text-align:center;pointer-events:none;padding:12px 30px 13px;transition:opacity .5s,transform .5s}
+#achado b{display:block;font:20px/1.15 Titulo;color:var(--ouro)}
+#achado.fora{opacity:0;transform:translate(-50%,-14px)}
+/* lata */
+#nomes{position:fixed;inset:0;pointer-events:none}
+#nomes div{position:absolute;transform:translate(-50%,0);text-align:center;width:150px;box-sizing:border-box;padding:0 8px;animation:sobe .4s both}
+#nomes b{display:block;font:15px/1.15 Titulo}#nomes i{font-style:normal;font-size:14px}#nomes em{display:table;margin:2px auto;font-style:normal;font-size:12px;color:var(--tinta);background:var(--ouro);padding:0 6px;font-weight:700}
+#nomes .grande{width:60vw;animation:sobe .5s both}#nomes .grande b{font-size:30px}#nomes .grande i{font-size:18px}
+@keyframes sobe{from{opacity:0;translate:0 12px}}
+#guarda{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:12px 34px 13px;font:17px/1 Titulo;background:var(--ouro);color:var(--tinta)}
+/* início */
+#inicio{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 7vw 9vh;cursor:pointer;background:linear-gradient(90deg,#1d244099,#1d244000 55%);transition:opacity .9s}
+#inicio h1{font:clamp(38px,8.4vw,84px)/.95 Titulo;letter-spacing:.01em}
+#inicio p{max-width:24em;margin:10px 0 18px;font-size:clamp(16px,2.1vw,21px);text-wrap:pretty}
+#inicio button{font:17px/1 Titulo;padding:14px 30px;background:var(--ouro);color:var(--tinta)}
+#inicio.fora{opacity:0;pointer-events:none}
+/* folhas */
+.folha{position:fixed;inset:0;background:#141a33d9;display:grid;place-items:center;padding:10px}
+.folha>div{background:#1d2440;max-height:100%;overflow:auto;padding:18px 22px 20px;max-width:min(760px,96vw);touch-action:pan-y;overscroll-behavior:contain}
+.folha h2{font:22px/1.1 Titulo;margin-right:50px}
+.folha .x{position:sticky;float:right;top:0;width:44px;height:44px;margin:-10px -12px 0 0;font-size:26px;line-height:1;background:#1d2440;z-index:2}
+.folha p{margin:6px 0 12px;opacity:.86}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:12px 0}
+#grade figure{text-align:center;padding:4px 2px 7px;background:#ffffff12;border-bottom:3px solid var(--r);font-size:13.5px;line-height:1.1}
+#grade img{width:76px;height:76px;display:block;margin:auto}
+#grade .falta img{filter:brightness(0) opacity(.45)}#grade .falta{color:#fff3dc99}
+.linhas button{display:flex;justify-content:space-between;gap:30px;width:100%;min-width:min(330px,80vw);padding:12px 2px;border-bottom:1px solid #ffffff24;text-align:left}
+.linhas button b{color:var(--ouro)}
+.dois{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.dois button{padding:12px 22px;font:16px/1 Titulo;background:#ffffff1c}.dois .sim{background:var(--ouro);color:var(--tinta)}
+#chances{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}#chances span::before{content:"";display:inline-block;width:10px;height:10px;background:var(--r);margin-right:6px}
+@media (max-height:420px){#regua ol{height:96px}#mao button{width:54px;height:54px}#mao button img{width:48px;height:48px}#dica{font-size:16px;padding:6px 16px 7px;top:10px}}
+@media (orientation:portrait){#dica{top:64px;max-width:86vw}#inicio{background:linear-gradient(0deg,#1d2440b3,#1d244000 60%)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="regua"><ol class="placa"><li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li></ol><b class="placa" id="pct">0%</b></div>
+<div id="botoes">
+  <button id="bCad" class="placa"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h3"/></svg></button>
+  <button id="bOp" class="placa"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</div>
+<div id="dica" class="placa fora" role="status"></div>
+<div id="mao" class="fora"></div>
+<div id="achado" class="placa fora"></div>
+<div id="nomes"></div>
+<button id="guarda" class="placa" hidden></button>
+<div id="inicio"><h1>Tidemend</h1><p id="lema"></p><button class="placa" id="comeca"></button></div>
+<div id="folha" class="folha" hidden><div class="placa"></div></div>
+<script src="three.min.js"></script>
+<script src="pecas.js"></script>
+<script src="som.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

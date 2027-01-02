@@ -1,0 +1,17 @@
+@font-face{font-family:Cinzel;src:url(fontes/Cinzel-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Alegreya;src:url(fontes/Alegreya-Regular.otf);font-weight:400;font-display:swap}
+@font-face{font-family:Alegreya;src:url(fontes/Alegreya-Bold.otf);font-weight:700;font-display:swap}
+@font-face{font-family:Alegreya;src:url(fontes/Alegreya-Italic.otf);font-style:italic;font-display:swap}
+:root{--breu:#10150f;--nata:#f0e6d2;--barro:#c4552d;--folha:#8ba267;--cor:#c4552d;--fundo:#10150f;
+ --e:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--c:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--breu);color:var(--nata);font-family:Alegreya,Georgia,serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--nata);outline-offset:3px}
+[hidden]{display:none!important}
+/* sair: igual na entrada e a carregar um jogo */
+#sair{display:flex;align-items:center;gap:8px;height:44px;min-width:44px;padding:0 14px;font-weight:700;font-size:16px;color:var(--nata)}
+#sair svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+/* botao talhado, sem cantos redondos */
+.talho{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}

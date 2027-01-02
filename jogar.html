@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Coati</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coati"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" href="icones/icone-32.png">
+<link rel="stylesheet" href="coati.css">
+<style>
+html,body{position:fixed;inset:0;overflow:hidden;background:#000;touch-action:none}
+#canvas{position:absolute;inset:0;display:block;outline:none;touch-action:none}
+#quadro{position:absolute;top:var(--c);left:var(--e);width:calc(100% - var(--e) - var(--d));height:calc(100% - var(--c) - var(--b) - 30px);margin-top:30px;display:block;border:0;background:var(--fundo)}
+.folha{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ padding:calc(16px + var(--c)) calc(24px + var(--d)) calc(16px + var(--b)) calc(24px + var(--e));background:var(--fundo)}
+#carrega{transition:opacity .7s}
+#carrega::before{content:"";position:absolute;inset:0;background:var(--capa) var(--foco)/cover;opacity:.34;-webkit-mask:linear-gradient(#000,transparent 92%);mask:linear-gradient(#000,transparent 92%)}
+#carrega>*{position:relative}
+h1{font:700 clamp(34px,9vmin,72px)/1 Cinzel,serif;letter-spacing:.06em;color:transparent;background:linear-gradient(var(--claro) 18%,var(--cor) 82%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #0008)}
+h1 img{height:clamp(70px,24vmin,150px);display:block}
+.lema{font-style:italic;font-size:clamp(17px,3.6vmin,24px);margin:.5em 0 1.6em;opacity:.9}
+#lascas{display:flex;gap:4px;width:min(440px,76vw);height:26px}
+#lascas i{flex:1;background:#fff;opacity:.13;transition:opacity .35s,background .35s,transform .35s;clip-path:polygon(50% 0,100% 62%,70% 100%,30% 100%,0 62%);transform:scaleY(.62);transform-origin:bottom}
+#lascas i.acesa{opacity:1;background:var(--cor);transform:none}
+#lascas i.acesa:nth-child(3n){filter:brightness(1.25)}#lascas i.acesa:nth-child(3n+1){filter:brightness(.82)}
+.acorda #lascas{animation:vive 1.5s ease-in-out infinite alternate}@keyframes vive{from{opacity:.55}to{opacity:1}}
+#nota{margin-top:14px;font-size:16px;opacity:.75;min-height:1.3em}
+#aviso p,#roda p{font-size:19px;line-height:1.4;max-width:30em}
+#aviso h2,#roda h2{font:700 26px/1.2 Cinzel,serif;color:var(--cor);margin-bottom:.5em}
+.botoes{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+.botoes button{padding:13px 26px;font-weight:700;font-size:18px;background:#ffffff1c}
+.botoes button:first-child{background:var(--cor);color:#120a06}
+#aviso{z-index:9}#roda{z-index:8;display:none}
+#roda svg{width:92px;margin-bottom:18px;animation:roda 2.6s ease-in-out infinite}
+@keyframes roda{0%,25%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}100%{transform:rotate(-90deg);opacity:0}}
+@keyframes levanta{0%,25%{transform:rotate(-90deg)}55%,90%{transform:rotate(0)}100%{transform:rotate(0);opacity:0}}
+.alto #roda svg{animation-name:levanta}
+@media (orientation:portrait) and (pointer:coarse){.deita #roda{display:flex}}
+@media (orientation:landscape) and (pointer:coarse){.alto:not(.fixa) #roda{display:flex}}
+@media (prefers-reduced-motion:reduce){#roda svg{animation:none}}
+/* sair: sempre a mesma aba, ao meio do topo, em todos os jogos. O botao e maior do que a aba que se ve, para o dedo acertar; os jogos sabem o sitio por coati.topo() */
+#sair{position:fixed;z-index:8;top:var(--c);left:50%;transform:translateX(-50%);height:40px;padding:0 0 10px;display:block;touch-action:none}
+#sair span{display:flex;align-items:center;gap:7px;height:30px;padding:0 15px 2px;white-space:nowrap;font-weight:700;font-size:14.5px;letter-spacing:.01em;color:#f6eddb;background:#0c0f0cd9;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,9px 100%)}
+#sair:active span{background:#2b322b}
+#sair svg{width:12px;height:12px;stroke-width:3.4}
+#certeza{z-index:9;background:#000b}
+#certeza>div{background:#141a13;padding:26px 34px 28px;max-width:min(460px,100%);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+#certeza h2{font:700 25px/1.2 Cinzel,serif;color:#f6eddb}
+#certeza p{font-size:20px;margin-top:.45em;opacity:.9}
+#certeza .botoes button{min-height:50px;min-width:150px;background:#ffffff1f;color:#f6eddb}
+#certeza .botoes #certoSim{background:var(--barro);color:#fff}
+#medida{position:fixed;visibility:hidden;padding:0 var(--d) 0 var(--e)}
+</style></head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="carrega" class="folha"><h1 id="nome"></h1><p class="lema" id="lema"></p><div id="lascas" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div><p id="nota"></p></div>
+<div id="roda" class="folha"><svg viewBox="0 0 60 60"><path d="M19 5h22l3 3v44l-3 3H19l-3-3V8z" fill="none" stroke="var(--cor)" stroke-width="3"/><path d="M26 49h8" stroke="var(--cor)" stroke-width="3"/></svg><h2 data-t="roda"></h2><p data-t="roda2"></p></div>
+<div id="aviso" class="folha" hidden><h2 id="avT"></h2><p id="avP"></p><div class="botoes"><button class="talho" id="avOutra"></button><button class="talho" id="avSai"></button></div></div>
+<button id="sair"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><b data-t="sairJ"></b></span></button>
+<div id="certeza" class="folha" role="dialog" aria-modal="true" aria-labelledby="certoT" hidden><div><h2 id="certoT" data-t="sairT"></h2><p data-t="sairP"></p><div class="botoes"><button class="talho" id="certoNao" data-t="sairNao"></button><button class="talho" id="certoSim" data-t="sairSim"></button></div></div></div>
+<div id="medida"></div>
+<script src="comum.js"></script><script src="jogar.js"></script>
+</body></html>

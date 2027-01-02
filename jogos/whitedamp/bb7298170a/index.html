@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Whitedamp</title>
+<meta name="claude:search" content="Playable prototype of a horror game for phones, in English. You cross one fog-filled room a day by tapping the floor tiles, where Minesweeper-style numbers are chalked, while a canary and stereo knocking warn you of what is near. Looks like an old silver film: near black and white, grain, scratches, gothic lettering and engraved buttons, with the canary as the only colour. Drag to turn the camera. A seven-night story about an abandoned mine.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fontes/fontes.css">
+<style>
+/* Silver film: black, silver, ash. The canary is the only colour. Everything sits on the centre line. */
+:root{--black:#0a0a09;--silver:#dedcd2;--ash:#98968c;--plate:#c4c2b6;--ink:#0a0a09;--rust:#0a0a09;--bird:#e9b92c;--goth:"Grenze Gotisch","UnifrakturCook","Old English Text MT",serif;--fell:"IM Fell English","Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--black);color:var(--silver);font:18px/1.42 var(--fell);text-align:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--bird);outline-offset:2px}
+h1,h2,h3{font-family:var(--goth);font-weight:700;margin:0}p{margin:0}[hidden]{display:none!important}
+.i{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.go,.alt,.plq{position:relative;font-family:var(--goth);font-weight:700;letter-spacing:.01em;border:1px solid var(--ash);outline:1px solid #98968c70;outline-offset:-5px;background:#0a0a09d9}
+.go{background:var(--silver);color:var(--ink);border-color:var(--silver);outline-color:#0a0a0980;padding:9px 34px 10px;min-height:56px;font-size:26px}.alt{padding:8px 22px 9px;font-size:21px;min-height:48px}
+.go::before,.go::after,.plq::before,.plq::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-5px;background:var(--black);border:1px solid var(--silver);transform:rotate(45deg)}.go::before,.plq::before{left:-5px}.go::after,.plq::after{right:-5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="walk" viewBox="0 0 48 48"><path d="M14 6c5 0 7 5 6 12-1 5-9 5-10 0C8 11 9 6 14 6zM11 25l8-1c1 5-1 8-4 8s-5-3-4-7zM33 15c5 0 7 5 6 12-1 5-9 5-10 0-2-7-1-12 4-12zM30 34l8-1c1 5-1 8-4 8s-5-3-4-7z"/><path d="M13 11v6M16 11v6M32 20v6M35 20v6"/></symbol>
+<symbol id="num" viewBox="0 0 48 48"><rect x="16" y="16" width="16" height="16"/><path d="M22 21l3-2v10M21 29h7M4 4h40v40H4zM4 16h12M32 16h12M4 32h12M32 32h12M16 4v12M32 4v12M16 32v12M32 32v12"/><path d="M36 6v7M39 6v7M42 7v5M8 36v6M11 36v6" stroke-width="1.4"/><circle cx="38" cy="24" r="3" fill="currentColor"/></symbol>
+<symbol id="canary" viewBox="0 0 48 48"><path d="M10 17c0-6 5-10 10-9 5 0 8 4 8 8 8 3 12 9 14 18-7 3-19 5-25-1-4-4-3-9-2-12-2-1-4-2-5-4zM10 17l-6 2 7 2"/><path d="M22 22c6 1 11 5 13 11-6 1-12-2-13-11zM24 36l-1 7M29 36v7M19 43h14M25 26l6 5M26 24l7 4"/><circle cx="17" cy="14" r="1.4" fill="currentColor"/></symbol>
+<symbol id="ear" viewBox="0 0 48 48"><path d="M13 21C12 11 18 5 26 6c8 0 13 6 12 14-1 7-7 9-8 15-1 6-8 9-12 4M19 21c0-6 3-9 7-9s7 3 6 8c-1 4-6 4-6 9M8 14c-3 5-3 11 0 16M3 11c-3 7-3 15 0 22"/></symbol>
+<symbol id="mark" viewBox="0 0 48 48"><path d="M6 6h36v36H6zM13 12c8 8 14 15 22 24M36 12C28 21 20 28 12 37M15 11c8 8 14 15 22 24" /></symbol>
+<symbol id="them" viewBox="0 0 48 48"><path d="M15 16c0-7 4-10 9-10s9 3 9 10M12 16h24M17 16c0 9 3 14 7 14s7-5 7-14M8 44c1-10 5-13 11-15M40 44c-1-10-5-13-11-15"/><path d="M21 20v5M27 20v5" stroke-width="3"/><path d="M24 26v2M13 40v4M18 36v8M30 36v8M35 40v4M24 34v10" stroke-width="1.5"/><path d="M24 1v2M17 3l1 1M31 3l-1 1"/></symbol>
+<symbol id="page" viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12zM30 5v8h8M17 20h15M17 26h15M17 32h10"/></symbol>
+<symbol id="lft" viewBox="0 0 48 48"><path d="M34 12C18 12 10 20 10 34M3 27l7 8 8-7"/></symbol><symbol id="rgt" viewBox="0 0 48 48"><path d="M14 12c16 0 24 8 24 22M45 27l-7 8-8-7"/></symbol>
+<symbol id="drag" viewBox="0 0 48 48"><path d="M20 26V11a3.5 3.5 0 0 1 7 0v11l9 3c3 1 4 3 3 6l-2 13H22L12 31c-2-3 2-6 5-3zM4 10h9M4 10l4-4M4 10l4 4M44 10h-9M44 10l-4-4M44 10l-4 4"/></symbol>
+<symbol id="hnd" viewBox="0 0 48 48"><path fill="#0a0a09" d="M20 27V9a4 4 0 0 1 8 0v13l9 3c3 1 5 3 4 7l-3 13H21L10 32c-2-4 3-7 6-4z"/></symbol>
+<symbol id="pause" viewBox="0 0 48 48"><path d="M17 9v30M31 9v30" stroke-width="5"/></symbol>
+<symbol id="orn" viewBox="0 0 200 20"><path d="M4 10h66M130 10h66M100 2l8 8-8 8-8-8zM84 10c-4-6-10-6-12 0 2 6 8 6 12 0zM116 10c4-6 10-6 12 0-2 6-8 6-12 0z"/></symbol>
+</defs></svg>
+<style>
+#app{position:fixed;inset:0}
+#view{position:absolute;inset:0;overflow:hidden;background:#151514;touch-action:none;user-select:none;-webkit-user-select:none}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.orn{width:200px;height:20px;fill:none;stroke:var(--ash);stroke-width:1.4}
+#head,#acts{position:absolute;left:0;right:0;z-index:2;padding:0 18px}#head{top:0;padding-top:max(26px,6vh);padding-bottom:60px;background:linear-gradient(#070706d9,#07070600)}#acts{bottom:0;padding-bottom:20px;padding-top:70px;background:linear-gradient(#07070600,#070706e6 45%)}
+#head h1{font-size:min(19vw,15vh,112px);line-height:.85}
+#lead{max-width:22em;font-size:19px;line-height:1.3;font-style:italic;margin:8px auto 0;text-wrap:balance}
+.acts,.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}#acts small{display:block;font-size:16px;font-style:italic;color:var(--ash)}
+#capt{font:700 18px var(--goth);color:var(--silver);padding:0 12px}
+#song{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:7px;align-items:center;pointer-events:none;color:var(--bird);filter:drop-shadow(0 1px 2px #000)}#song .i{width:30px;height:30px}#song b{width:clamp(11px,3.6vw,22px);height:3px;background:currentColor;opacity:.18;transition:opacity .4s}#song b.on{opacity:1}#song.dead{color:var(--ash)}
+#strip{position:absolute;z-index:2;left:50%;top:106px;transform:translateX(-50%);width:min(88%,460px);pointer-events:none;line-height:1.2;text-shadow:0 1px 3px #000,0 0 12px #000,0 0 22px #000}
+#cap{font:700 23px/1.08 var(--goth);transition:opacity .6s;text-wrap:balance}#cap .i{margin-right:8px;color:var(--bird)}#sub{font-size:17px;font-style:italic;color:#c9c7bc;margin-top:3px}
+.ping{position:absolute;width:64px;height:64px;margin:-32px;pointer-events:none;color:#fff;animation:pg 1.7s ease-out forwards}.ping svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px #000)}
+@keyframes pg{0%{opacity:0;transform:scale(.6)}18%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+.turn{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}.turn:focus-visible{clip-path:none;width:60px;height:60px;top:45%;z-index:3;background:var(--black)}#tl{left:6px}#tr{right:6px}#quit{position:absolute;z-index:2;right:8px;top:6px;width:48px;height:48px;padding:0;color:var(--silver)}
+</style>
+<div id="app" class="off">
+ <div id="view" aria-label="The room. Tap a pale floor tile to step, drag to turn."><div id="song" hidden aria-hidden="true"><b></b><b></b><b></b><svg class="i"><use href="#canary"/></svg><b></b><b></b><b></b></div></div>
+ <div id="head"><h1>Whitedamp</h1><svg class="orn" aria-hidden="true"><use href="#orn"/></svg><p id="lead">The numbers on the floor may lie. The canary never does.</p></div>
+ <div id="acts"><div class="acts"><button class="go" id="play">Enter the room</button></div><div class="acts" style="margin-top:10px"><button class="alt" id="howBtn">How to play</button><button class="alt" id="bookBtn">Notebook</button></div>
+  <button id="capt" aria-pressed="true">Sound captions: on</button><small>For headphones, and a dark room. Contains sudden frights and loud sounds.</small></div>
+ <div id="strip" hidden><p id="cap" aria-live="polite"></p><p id="sub" aria-live="polite"></p></div>
+<style>
+#lesson{position:absolute;z-index:3;left:50%;top:108px;transform:translateX(-50%);width:min(calc(100% - 28px),430px);padding:16px 20px 14px;background:#0a0a09e0;border:1px solid var(--ash);outline:1px solid #98968c66;outline-offset:-6px;pointer-events:none}
+#lesson h2{font-size:32px;line-height:1}#lesson p{font-size:19px;line-height:1.24;margin-top:5px;text-wrap:balance}#lesson .pp{margin:11px 0 0;color:var(--bird)}
+#skip{position:absolute;z-index:4;right:8px;top:8px;font:700 19px var(--goth);padding:0 10px}
+#hand{position:absolute;z-index:4;left:0;top:0;width:62px;height:62px;margin:-8px 0 0 -31px;pointer-events:none;color:#fff;filter:drop-shadow(0 2px 5px #000)}#hand svg{width:100%;height:100%;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;animation:tapp 1.25s ease-in-out infinite}
+#hand::before{content:"";position:absolute;left:50%;top:6px;width:46px;height:46px;margin:-23px;border:2.5px solid var(--bird);border-radius:50%;animation:ring 1.25s ease-out infinite}
+@keyframes tapp{0%,100%{transform:translateY(13px)}45%{transform:none}}@keyframes ring{0%,40%{opacity:0;transform:scale(.3)}50%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+#hand.drag svg{animation:none}#hand.drag{animation:slide 2.4s ease-in-out infinite}#hand.drag::before{display:none}@keyframes slide{0%,100%{translate:-88px 0}50%{translate:88px 0}}
+#hand.hold svg{animation:none}#hand.hold::before{animation:held 1.7s linear infinite}@keyframes held{0%{opacity:1;transform:scale(1.7)}75%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(.45)}}
+#app.tut #strip{top:280px}#app.tut #quit{display:none}
+@media(min-width:680px){#lesson{top:52px}#app.tut #strip{top:206px}}@media(max-height:480px){#lesson{left:auto;right:12px;top:52px;transform:none;width:min(40vw,330px)}}
+#desk{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:10px 10px 12px;pointer-events:none;background:linear-gradient(#07070600,#070706b3)}#desk button{pointer-events:auto}
+#tools{display:flex;gap:12px;justify-content:space-between;align-items:flex-end;max-width:470px;margin:0 auto;padding:0 6px 4px}
+#tools>button{width:94px;min-height:80px;padding:6px 4px 8px;font-size:20px;line-height:1.05}#tools>button .i{display:block;margin:0 auto 3px;width:34px;height:34px;stroke-width:1.9}#tools [aria-pressed=true]{background:var(--plate);color:var(--ink)}#tools>button:disabled{opacity:.45;cursor:default}.pp{display:flex;gap:7px;justify-content:center;height:9px;margin-top:6px}.pp b,.pp u{width:7px;height:7px;transform:rotate(45deg);border:1px solid currentColor}.pp b{background:currentColor}.pp u{opacity:.45}#listen.hint{border-color:var(--bird);color:var(--bird)}#listen.hint::before,#listen.hint::after{border-color:var(--bird)}
+#mapw{position:absolute;z-index:3;left:12px;top:12px;width:84px}
+#map{width:100%;aspect-ratio:1;display:grid;grid-template:repeat(7,minmax(0,1fr))/repeat(7,minmax(0,1fr));color:var(--ink);padding:4px;background:radial-gradient(circle at 50% 50%,#0000 40%,#2d2c2799 100%),repeating-linear-gradient(3deg,#0000 0 4px,#0000000f 4px 5px),var(--plate);border:1px solid var(--ink);outline:1px solid var(--silver);outline-offset:2px}
+#map button{position:relative;min-height:0;padding:0;border:0;box-shadow:0 0 0 .5px #0a0a0980;display:block;color:var(--ink);pointer-events:none}
+#map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#map text{font:700 25px var(--goth);text-anchor:middle;fill:var(--ink)}
+#map .seen{background:#0a0a091a}#map .old text{opacity:.38}#map .wall{background:repeating-linear-gradient(45deg,#0a0a09 0 1px,#0000 1px 4px),repeating-linear-gradient(-45deg,#0a0a0999 0 1px,#0000 1px 5px)}
+#map .door::before{content:"";position:absolute;left:18%;right:18%;top:8%;bottom:0;background:var(--ink);border-radius:50% 50% 0 0/42% 42% 0 0}
+#map .it::after{content:"";position:absolute;left:30%;top:22%;width:40%;height:54%;background:#fbfaf2;border:1px solid var(--ink);transform:rotate(-7deg)}#map .me{background:var(--bird)!important;box-shadow:0 0 0 1px var(--ink);z-index:1}
+#mapb{position:absolute;inset:-4px;min-height:0;padding:0;z-index:2}
+#mapw.big{position:fixed;left:50%;top:50%;margin:0!important;transform:translate(-50%,-54%);width:min(86vw,62vh,460px);z-index:4;box-shadow:0 0 0 100vmax #070706b3}#mapw.big #map{padding:12px;outline-offset:4px}#mapw.big #map button{pointer-events:auto}#mapw.big #mapb{inset:auto;left:50%;top:calc(100% + 20px);margin-left:-70px;width:140px;min-height:52px;font:700 22px var(--goth);background:var(--black);color:var(--silver);border:1px solid var(--ash);outline:1px solid #98968c70;outline-offset:-5px}
+@media(min-width:680px){#strip{top:50px}}
+@media(max-height:480px){#mapw:not(.big){width:74px}#tools>button{min-height:62px;width:92px}#tools>button .i{width:26px;height:26px;margin-bottom:0}#cap{font-size:17px}}
+</style>
+ <button class="turn" id="tl" hidden aria-label="Turn left"><svg class="i"><use href="#lft"/></svg></button><button class="turn" id="tr" hidden aria-label="Turn right"><svg class="i"><use href="#rgt"/></svg></button><button id="quit" hidden aria-label="Pause"><svg class="i"><use href="#pause"/></svg></button>
+ <div id="mapw" hidden><div id="map" role="group" aria-label="Map of the room"></div><button id="mapb" aria-expanded="false" aria-label="Open the map"></button></div>
+ <div id="lesson" aria-live="polite" hidden><h2 id="lH"></h2><p id="lP"></p><i class="pp" id="lD"></i></div><button id="skip" hidden>Skip</button><div id="hand" aria-hidden="true" hidden><svg><use href="#hnd"/></svg></div>
+ <div id="desk" hidden>
+  <div id="tools"><button id="listen" class="plq"><svg class="i" aria-hidden="true"><use href="#ear"/></svg><span id="listenT">Listen</span></button><button id="chalk" class="plq" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#mark"/></svg>Mark</button></div>
+ </div>
+</div>
+<style>
+.sheet{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:#070706d1;overflow:auto;z-index:5}
+.sheet>div{position:relative;width:min(100%,560px);background:var(--black);padding:34px 26px 30px;border:1px solid var(--ash);outline:1px solid #98968c66;outline-offset:-8px}
+.sheet>div::before,.sheet>div::after{content:"";position:absolute;left:50%;width:13px;height:13px;margin-left:-7px;background:var(--black);border:1px solid var(--silver);transform:rotate(45deg)}.sheet>div::before{top:-7px}.sheet>div::after{bottom:-7px}
+.sheet h2{font-size:clamp(36px,9vw,48px);line-height:.95;margin-bottom:14px}.sheet .row{margin-top:24px}
+#nB{font-size:23px;line-height:1.32;font-style:italic;text-wrap:balance}#nB::first-letter{font:700 1.9em/.8 var(--goth)}#eB{font-size:20px;line-height:1.35;text-wrap:balance}#bI{font-style:italic;color:var(--ash)}#bL b{font:700 20px var(--goth)}
+#share{margin-top:16px;font-style:italic}#share pre{margin:8px 0 0;font:15px/1.1 ui-monospace,monospace;font-style:normal}
+#book h3{margin:22px 0 4px;font-size:25px}#book .gone{color:var(--ash);font-style:italic}#bL p+p{margin-top:8px}
+#how .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}#how .g svg{width:54px;height:54px;stroke-width:1.7}#how .g div:nth-child(3) svg{color:var(--bird)}#how h3{font-size:24px;line-height:1.1;margin:2px 0}#how .g p{font-size:16px;line-height:1.22;text-wrap:balance}
+</style>
+<div class="sheet" id="note" role="dialog" aria-modal="true" hidden><div><h2 id="nT"></h2><svg class="orn" aria-hidden="true"><use href="#orn"/></svg><p id="nB" style="margin-top:12px"></p><div class="row" id="nR"></div></div></div>
+<div class="sheet" id="end" role="dialog" aria-modal="true" hidden><div><h2 id="eT"></h2><p id="eB"></p><div id="share"></div><div class="row" id="eR"></div></div></div>
+<div class="sheet" id="book" role="dialog" aria-modal="true" hidden><div><h2>Notebook</h2><p id="bI"></p><div id="bL"></div><div class="row"><button class="go" data-x="book">Close</button><button class="alt" id="reset">Restart the story</button></div></div></div>
+<div class="sheet" id="how" role="dialog" aria-modal="true" hidden><div><h2>Remember</h2><div class="g">
+<div><svg class="i" aria-hidden="true"><use href="#walk"/></svg><h3>Walk</h3><p>Tap a pale tile. Drag to turn. Take the three pages, then reach the door.</p></div>
+<div><svg class="i" aria-hidden="true"><use href="#num"/></svg><h3>Count</h3><p>The number at your feet is how many of them stand around you. Old ones fade when they move.</p></div>
+<div><svg class="i" aria-hidden="true"><use href="#canary"/></svg><h3>Trust him</h3><p>He sings when the air is clear. From the third night, numbers lie. He sings off-key when they do.</p></div>
+<div><svg class="i" aria-hidden="true"><use href="#ear"/></svg><h3>Listen</h3><p>Hear where they knock. Four times in each room.</p></div>
+<div><svg class="i" aria-hidden="true"><use href="#mark"/></svg><h3>Mark</h3><p>Cross out a tile you must not enter. You can also hold your finger on it.</p></div>
+<div><svg class="i" aria-hidden="true"><use href="#them"/></svg><h3>Don't touch</h3><p>Touch one and you lose the canary. Touch another and you stay, with that room's pages.</p></div>
+</div><div class="row"><button class="go" id="howOk">I will</button></div></div></div>
+
+<script src="three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), N=7, C=2, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- THE STORY: 7 nights, 3 pages each. Edit the texts freely. ---------- */
+const STORY=[
+ ['The telegram room',
+  ['Telegram','YOUR FATHER IS DEAD. THE HOUSE IS YOURS. DO NOT SLEEP IN IT.'],
+  ['Shift book, 12 November 1961','Eleven names in the column for going down. In the column for coming up, nothing.'],
+  ['Note tied to the cage','While he sings, the air is good. When he stops, don\'t run. Count.']],
+ ['The gatekeeper\'s room',
+  ['Key with a tag','SHAFT 2. Gatekeeper only. The gatekeeper was my father.'],
+  ['Letter from the Company','The collapse left no survivors. The knocking heard in the pipes is water settling.'],
+  ['Page from my father\'s diary','Water does not knock in elevens.']],
+ ['The room of numbers',
+  ['A child\'s drawing','Eleven men with lights on their foreheads. In front of them, someone small, with no face.'],
+  ['Scratched into the wall, at knee height','he counts wrong on purpose'],
+  ['Page from my father\'s diary','I write false numbers on the floor. Until they know how many they are, they can\'t stop counting themselves. While they count, they don\'t come up.']],
+ ['The room of boots',
+  ['Eleven pairs of boots','Polished this morning. The polish is still soft. There is a twelfth pair. Child size.'],
+  ['Receipt','Received from the Company, four thousand, to state that I heard nothing. Signed by every neighbour on the street.'],
+  ['A letter never sent','It lasted nine days. At night the whole village turned the radio up.']],
+ ['The infirmary',
+  ['Medical record','Child, six years old. Found at the gate of Shaft 2 holding a key. Does not speak. Only counts to eleven.'],
+  ['Torn photograph','My father beside me, 1961. On the back: "doesn\'t remember. leave it that way."'],
+  ['Bottom of the cage','A date, engraved: 1961. Canaries live ten years. This one never stopped singing.']],
+ ['The engine house',
+  ['Page from my father\'s diary','I told them I was the one who shut the gate. A father says these things.'],
+  ['The key','My hand closes around it by itself. It knows the weight. It knows which way it turns.'],
+  ['Marks on the pipe','Eleven knocks. A pause. Then one more, weaker. That one isn\'t an answer. It\'s a question: are you still there?']],
+ ['Shaft 2',
+  ['Shift book','The ink on the last page is wet. There is a twelfth line. It has my name on it.'],
+  ['Eleven lamps set down on the floor','They never wanted to hurt me. All these years they were looking for whoever had the key.'],
+  ['The cage','The door was always open. He stayed so I would hear them coming.']]
+];
+const DIFF=[[4,6],[5,5],[5,5],[6,5],[6,4],[7,4],[8,4]]; // [quantos são, de quantos em quantos passos se mexe um]
+
+/* ---------- Estado guardado ---------- */
+const ROM=['I','II','III','IV','V','VI','VII'];
+const KEY='whitedamp-v1', today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+let S={night:0,k:0,last:0,found:{},caps:true,seenHow:false,end:'',G:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let G=null, busy=false, chalkOn=false, playing=false;
+
+/* ---------- Regras (não mexem em ecrã nem som) ---------- */
+const rnd=o=>{o.r=(o.r+0x6D2B79F5)|0;let t=Math.imul(o.r^o.r>>>15,1|o.r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const id=(x,y)=>y*N+x, X=i=>i%N, Y=i=>i/N|0, cheb=(a,b)=>Math.max(Math.abs(X(a)-X(b)),Math.abs(Y(a)-Y(b)));
+const D=[[0,-1],[1,0],[0,1],[-1,0]];
+const next=(i,d)=>{const x=X(i)+D[d][0],y=Y(i)+D[d][1];return x<0||y<0||x>=N||y>=N?-1:id(x,y)};
+function reach(from,g,mon){const s=new Set([from]),q=[from];while(q.length){const c=q.pop();for(let d=0;d<4;d++){const n=next(c,d);if(n>=0&&!s.has(n)&&!g.walls.includes(n)&&!mon.includes(n)){s.add(n);q.push(n)}}}return s}
+const solvable=(g,from,mon)=>{const s=reach(from,g,mon);return s.has(g.door)&&g.items.every(i=>g.got.includes(i)||s.has(i))};
+const count=(g,i)=>g.mon.filter(m=>cheb(m,i)<=1).length;
+function make(seed,night){
+ const g={r:seed|0,night,t:0,moved:0,pos:id(3,6),dir:0,walls:[],items:[],got:[],mon:[],lies:[],seen:{},marks:[],listens:4,bird:true,door:0,dark:0};
+ for(let k=0;k<4000;k++){
+  const p=()=>Math.floor(rnd(g)*N*N);
+  g.door=Math.floor(rnd(g)*N);g.walls=[];g.items=[];g.mon=[];
+  const free=i=>i!==g.door&&i!==g.pos&&![...g.walls,...g.items,...g.mon].includes(i);
+  let guard=0;
+  while(g.walls.length<4&&guard++<200){const i=p();if(free(i)&&cheb(i,g.pos)>1&&cheb(i,g.door)>1)g.walls.push(i)}
+  while(g.items.length<3&&guard++<400){const i=p();if(free(i)&&cheb(i,g.pos)>1&&g.items.every(j=>cheb(i,j)>2))g.items.push(i)}
+  while(g.mon.length<DIFF[night][0]&&guard++<700){const i=p();if(free(i)&&cheb(i,g.pos)>1)g.mon.push(i)}
+  if(g.items.length===3&&g.mon.length===DIFF[night][0]&&solvable(g,g.pos,g.mon))break;
+ }
+ if(night>=2)for(let i=0;i<N*N;i++)if(rnd(g)<.2&&i!==g.pos)g.lies.push(i);
+ g.dark=6+Math.floor(rnd(g)*5);
+ read(g);return g;
+}
+function read(g){const n=count(g,g.pos),lie=g.lies.includes(g.pos);const old=g.seen[g.pos];
+ g.seen[g.pos]={n:lie?(n===0?1:n+(g.pos%2?1:-1)):n,t:g.t};return{n,lie,changed:old&&old.n!==g.seen[g.pos].n}}
+function creep(g){ // um deles dá um passo; nunca fecha todos os caminhos
+ const order=g.mon.map((m,i)=>[rnd(g),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ for(const i of order){const m=g.mon[i];
+  let o=[0,1,2,3].map(d=>next(m,d)).filter(n=>n>=0&&n!==g.pos&&n!==g.door&&!g.walls.includes(n)&&!g.mon.includes(n)&&!g.items.some(j=>j===n&&!g.got.includes(j)));
+  o=o.map(n=>[rnd(g)*1.5+(cheb(m,g.pos)>2?cheb(n,g.pos):0),n]).sort((a,b)=>a[0]-b[0]);
+  for(const[,n]of o){const t=g.mon.slice();t[i]=n;if(solvable(g,g.pos,t)){g.mon=t;g.moved=g.t;return i}}}
+ return -1}
+function banish(g,i){for(let k=0;k<300;k++){const n=Math.floor(rnd(g)*N*N);if(cheb(n,g.pos)>2&&n!==g.door&&!g.walls.includes(n)&&!g.items.includes(n)&&!g.mon.includes(n)){const t=g.mon.slice();t[i]=n;if(solvable(g,g.pos,t)){g.mon=t;return}}}g.mon.splice(i,1)}
+
+/* ---------- Som: tudo sintetizado, não há ficheiros ---------- */
+const A={ctx:null};
+function audio(){
+ if(A.ctx){A.ctx.resume();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ try{
+ const c=A.ctx=new AC(),co=c.createDynamicsCompressor();co.threshold.value=-14;co.ratio.value=8;
+ A.out=c.createGain();A.out.gain.value=.85;A.out.connect(co).connect(c.destination);
+ const L=c.sampleRate*2.6|0,ir=c.createBuffer(2,L,c.sampleRate);for(let h=0;h<2;h++){const b=ir.getChannelData(h);for(let i=0;i<L;i++)b[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
+ A.rev=c.createConvolver();A.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.5;A.rev.connect(rg).connect(A.out);
+ A.nb=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const nb=A.nb.getChannelData(0);for(let i=0;i<nb.length;i++)nb[i]=Math.random()*2-1;
+ A.duck=c.createGain();A.duck.connect(A.out);load();A.drone=c.createGain();A.drone.gain.value=0;A.drone.connect(A.out);
+ for(const f of[41,43.7,61.5]){const o=c.createOscillator(),g=c.createGain();o.type=f>60?'triangle':'sine';o.frequency.value=f;g.gain.value=f>60?.10:.34;o.connect(g).connect(A.drone);o.start()}
+ const w=c.createBufferSource();w.buffer=A.nb;w.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=240;f.Q.value=1.6;const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=.07;lg.gain.value=130;lf.connect(lg).connect(f.frequency);lf.start();const wg=c.createGain();wg.gain.value=.16;w.connect(f).connect(wg).connect(A.drone);w.start();
+ }catch(e){A.ctx=null}
+}
+const now=()=>A.ctx.currentTime;
+function bus(pan=0,behind=false,vol=1){const c=A.ctx,g=c.createGain(),f=c.createBiquadFilter();g.gain.value=vol;f.type='lowpass';f.frequency.value=behind?620:9000;let e=f;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;f.connect(p);e=p}g.connect(f);e.connect(A.out);e.connect(A.rev);return g}
+function tone(b,type,f0,f1,t,d,v){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.012,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(b);o.start(t);o.stop(t+d+.05)}
+function hiss(b,type,f,q,t,d,v,att=.01){const c=A.ctx,s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain();s.buffer=A.nb;s.loop=true;l.type=type;l.frequency.value=f;l.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(l).connect(g).connect(b);s.start(t,Math.random()*2);s.stop(t+d+.05)}
+const ear=i=>{const a=Math.atan2(X(i)-X(G.pos),-(Y(i)-Y(G.pos)))-G.dir*Math.PI/2;return{pan:Math.sin(a)*.95,behind:Math.cos(a)<-.3,side:Math.sin(a),front:Math.cos(a)}};
+const where=i=>{const e=ear(i),v=e.front>.4?'ahead':e.front<-.4?'behind you':'',h=e.side>.4?'on your right':e.side<-.4?'on your left':'';return v&&h?v+', '+h:v||h};
+const snd={
+ sing(n){if(!A.ctx)return;const b=bus(.35,false,n?.10:.17);let t=now();const k=n?2:5+Math.random()*5|0;for(let i=0;i<k;i++){const f=3000+Math.random()*1500;tone(b,'sine',f,f*(Math.random()<.5?1.28:.8),t,.07+Math.random()*.06,.9);t+=.09+Math.random()*.08}},
+ sour(){if(!A.ctx)return;const b=bus(.35,false,.2),t=now();tone(b,'sawtooth',2300,900,t,.34,.5);tone(b,'square',2170,760,t+.05,.4,.3);tone(b,'sine',3100,1200,t+.42,.3,.6)},
+ step(){if(!A.ctx)return;for(const k of[0,.3]){const b=bus(k?.12:-.12,false,.5),t=now()+k;tone(b,'sine',95,48,t,.13,.8);hiss(b,'lowpass',900,.7,t,.09,.35)}if(Math.random()<.35)tone(bus(Math.random()-.5,false,.05),'sawtooth',210+Math.random()*90,150,now()+.2,.5,.6)},
+ knock(i,at=0,k=3){if(!A.ctx)return;const e=ear(i),b=bus(e.pan,e.behind,.75/Math.max(1,cheb(i,G.pos)*.55));for(let j=0;j<k;j++){const t=now()+at+j*.3;tone(b,'triangle',318,300,t,.5,.5);tone(b,'sine',794,780,t,.32,.32);tone(b,'sine',1487,1470,t,.18,.2);tone(b,'sine',110,60,t,.1,.8)}},
+ drag(i){if(!A.ctx)return;const e=ear(i),b=bus(e.pan,e.behind,.9/Math.max(1,cheb(i,G.pos)*.6));hiss(b,'bandpass',330,1.2,now(),1.1,.9,.4);hiss(b,'bandpass',290,1.2,now()+.9,.8,.6,.3)},
+ breath(p=0){if(!A.ctx)return;const b=bus(p,false,.4);hiss(b,'bandpass',900,2.2,now(),1.1,.5,.6);hiss(b,'bandpass',520,1.8,now()+1.2,1.5,.6,.4)},
+ heart(){if(!A.ctx)return;const b=bus(0,false,.6),t=now();tone(b,'sine',62,40,t,.16,.9);tone(b,'sine',55,36,t+.24,.18,.7)},
+ paper(){if(!A.ctx)return;const b=bus(0,false,.35);for(let i=0;i<4;i++)hiss(b,'highpass',2600,.6,now()+i*.07,.09,.4)},
+ chalk(){if(!A.ctx)return;hiss(bus(0,false,.3),'bandpass',3400,3,now(),.14,.6)},
+ door(){if(!A.ctx)return;const b=bus(0,false,.6);tone(b,'sawtooth',120,68,now(),1.3,.18);tone(b,'sine',80,38,now()+1.3,.7,.9)},
+ hit(){if(!A.ctx)return;const b=bus(0,false,.8),t=now();hiss(b,'bandpass',1300,.5,t,.9,.9,.005);for(const f of[311,329,466,880,933])tone(b,'sawtooth',f*2,f*.7,t,1,.2);tone(b,'sine',90,28,t,1.4,1)},
+ eleven(){if(!A.ctx)return;const b=bus(0,true,.5);for(let j=0;j<11;j++)tone(b,'triangle',300,290,now()+j*.34,.45,.5)}
+};
+
+/* ---------- MUSIC AND SMALL SOUNDS ----------
+   Music: a worn music box that comes for a while and goes away. Small sounds: rare, quiet, never the same twice.
+   To use recorded files instead, put them beside this page in a folder called snd. Any file that is missing is replaced by the built-in sound. */
+const FILES={music:'snd/music.mp3',creak:'snd/creak.mp3',chain:'snd/chain.mp3',scratch:'snd/scratch.mp3',wind:'snd/wind.mp3',groan:'snd/groan.mp3',whisper:'snd/whisper.mp3',breath:'snd/breath.mp3'};
+const MUSIC={loud:.085,stays:[34,55],away:[28,60]}, SMALL={loud:.2,every:[9,21]};
+const buf={};let mus=null,musAt=0,smAt=0,smLast='';
+const load=()=>{for(const k in FILES)fetch(FILES[k]).then(q=>q.ok?q.arrayBuffer():Promise.reject()).then(b=>A.ctx.decodeAudioData(b)).then(b=>{buf[k]=b}).catch(()=>{})};
+const between=a=>a[0]+Math.random()*(a[1]-a[0]);
+// eight phrases of a small tune in A minor, in semitones above A
+const TUNE=[[0,3,7],[8,7,3],[2,3,0],[-5,0,2],[12,10,7,8],[7,3,2,0],[3,-2,-4],[-5,-4,0]];
+function musicOn(){const c=A.ctx,t=now()+.1,len=between(MUSIC.stays),top=MUSIC.loud*(buf.music?2:1),g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=buf.music?9000:2600;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(top,t+9);g.gain.setValueAtTime(top,t+len-11);g.gain.linearRampToValueAtTime(.0001,t+len);
+ g.connect(f).connect(A.duck);const rv=c.createGain();rv.gain.value=buf.music?.15:.9;f.connect(rv).connect(A.rev);
+ if(buf.music){const b=c.createBufferSource();b.buffer=buf.music;b.loop=true;b.connect(g);b.start(t,Math.random()*Math.max(0,buf.music.duration-len));b.stop(t+len+.2)}
+ else{ // drone: glassy tones that drift against each other
+  for(const[f0,v]of[[110,.3],[164.8,.13],[220.7,.12],[329,.05]]){const o=c.createOscillator(),q=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.frequency.value=f0;l.frequency.value=.05+Math.random()*.09;lg.gain.value=v*.6;q.gain.value=v;l.connect(lg).connect(q.gain);o.connect(q).connect(g);for(const x of[o,l]){x.start(t);x.stop(t+len+.2)}}
+  // the box: slow, a little out of tune, with long gaps, dragging like a tired spring
+  let q=t+3,i=Math.random()*8|0;while(q<t+len-7){for(const n of TUNE[i%8]){const h=880*2**(n/12)*(.985+Math.random()*.02);tone(g,'sine',h,h*.997,q,2.4,.5);tone(g,'sine',h*2.76,h*2.75,q,.5,.12);tone(g,'triangle',h*.5,h*.5,q,1.3,.07);hiss(g,'highpass',5200,.8,q,.02,.12);q+=.62+Math.random()*.34+(Math.random()<.18?.7:0)}q+=2.6+Math.random()*4;i+=1+(Math.random()<.3?2:0)}}
+ mus={g,until:performance.now()+len*1000};return len}
+function musicOff(){if(mus&&A.ctx){mus.g.gain.cancelScheduledValues(now());mus.g.gain.setTargetAtTime(0,now(),.4)}mus=null}
+const TINY={
+ creak:['a board creaks',(b,t)=>{let f=150+Math.random()*60;for(let i=0;i<11;i++){tone(b,'sawtooth',f,f*1.05,t+i*.075,.07,.3+Math.random()*.25);f*=.95+Math.random()*.13}}],
+ chain:['a chain, far off',(b,t)=>{for(let i=0;i<16;i++){const q=t+i*.13+Math.random()*.07;tone(b,'triangle',1900+Math.random()*1500,1500,q,.09,.16);hiss(b,'bandpass',2600,3,q,.07,.4)}hiss(b,'bandpass',420,1,t,2.3,.5,.6)}],
+ scratch:['nails on wood',(b,t)=>{let q=t;for(let i=0;i<6;i++){const d=.12+Math.random()*.22;hiss(b,'bandpass',2100+Math.random()*1500,5,q,d,1.1,d*.4);q+=d+.08+(i===2?.7:Math.random()*.18)}}],
+ wind:['wind under the door',(b,t)=>{for(let i=0;i<6;i++)hiss(b,'bandpass',380+Math.random()*320,16,t+i*.8,1.7,1.5,.8)}],
+ groan:['the mine groans',(b,t)=>{const f=62+Math.random()*24;for(const m of[1,1.51,2.27,3.13])tone(b,'sine',f*m,f*m*.8,t,3.8,.7/m,1.2)}],
+ whisper:['a whisper',(b,t)=>{for(let i=0;i<7;i++)hiss(b,'bandpass',[700,1200,2300,3100][Math.random()*4|0],6,t+i*.17,.15,1.3,.05)}],
+ breath:['a breath',(b,t)=>{hiss(b,'bandpass',780,2.6,t,1,.9,.6);hiss(b,'bandpass',470,2,t+1.1,1.7,1,.4)}],
+ drip:['a drop falls',(b,t)=>{tone(b,'sine',880,2000,t,.05,.9);tone(b,'sine',1650,1250,t+.07,.12,.35)}]};
+function small(){let k;const ks=Object.keys(TINY);do k=ks[Math.random()*ks.length|0];while(k===smLast);smLast=k;const p=Math.random()*1.8-.9,b=bus(p,Math.random()<.5,SMALL.loud*(.6+Math.random()*.6));if(buf[k]){const n=A.ctx.createBufferSource();n.buffer=buf[k];n.connect(b);n.start()}else{const lv=A.ctx.createGain();lv.gain.value={groan:.35,wind:2.2,breath:1.8,chain:1.7,whisper:1.5}[k]||1;lv.connect(b);TINY[k][1](lv,now()+.05)}cc(TINY[k][0]+(p>.35?', right':p<-.35?', left':''),1900)}
+
+/* ---------- THE SWELLS: a dreadful sound grows, then vanishes ----------
+   every: seconds between them. lasts: how long they grow. loud: 0 to 1 */
+const SWELL={every:[20,42],lasts:[5.5,9],loud:.8};
+let sw=null,swAt=0,swLast=-1,hush=0;
+const RISE=[
+ ['voices gather',(b,t,d)=>{for(const m of[1,1.06,1.189,1.335,1.498,2.02])for(const e of[-1,1]){const c=A.ctx,o=c.createOscillator(),f1=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(131*m*(1+e*.004),t);o.frequency.linearRampToValueAtTime(131*m*(1.06+e*.012),t+d);f1.type='bandpass';f1.frequency.setValueAtTime(420,t);f1.frequency.linearRampToValueAtTime(980,t+d);f1.Q.value=3.5;l.frequency.value=4+Math.random()*2;lg.gain.value=3;l.connect(lg).connect(o.frequency);g.gain.value=.2;o.connect(f1).connect(g).connect(b);for(const q of[o,l]){q.start(t);q.stop(t+d+.1)}}}],
+ ['metal is dragged closer',(b,t,d)=>{for(const f of[517,549,733,1108]){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.82,t);for(let k=0;k<d*5;k++)o.frequency.linearRampToValueAtTime(f*(.82+.24*k/(d*5)+Math.random()*.05),t+k/5);g.gain.value=.085;o.connect(g).connect(b);o.start(t);o.stop(t+d)}for(let k=0;k<d*3;k++)hiss(b,'bandpass',900+k*95+Math.random()*500,14,t+k/3,.45,1.1,.12)}],
+ ['whispers, more and more',(b,t,d)=>{let q=0;while(q<d){const k=q/d,c=A.ctx,p=c.createStereoPanner?c.createStereoPanner():c.createGain();if(p.pan)p.pan.value=Math.random()*2-1;p.connect(b);for(let i=0;i<4;i++)hiss(p,'bandpass',[650,1250,2350,3300,1750][Math.random()*5|0],6,t+q+i*.12,.11+Math.random()*.08,1.5,.03);q+=.55*(1-k)+.07}}],
+ ['footsteps, running, behind you',(b,t,d)=>{let q=0,i=0;const c=A.ctx,f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(2600,t+d);f.connect(b);while(q<d){const k=q/d;tone(f,'sine',105,42,t+q,.16,1.5);hiss(f,'lowpass',1400,.7,t+q,.11,1);if(i%2)hiss(f,'bandpass',620,2,t+q+.05,.22,.6,.08);q+=.78*(1-k)+.2;i++}}],
+ ['something climbs the pipes',(b,t,d)=>{let q=0;while(q<d){const k=q/d,f=230+k*260+Math.random()*40;tone(b,'triangle',f,f*.96,t+q,.5,.6);tone(b,'sine',f*2.49,f*2.4,t+q,.34,.4);tone(b,'sine',f*4.6,f*4.5,t+q,.16,.25);tone(b,'sine',95,50,t+q,.1,.8);q+=.62*(1-k)*(.6+Math.random()*.7)+.085}}],
+ ['breathing, at your ear',(b,t,d)=>{let q=0;const c=A.ctx,p=c.createStereoPanner?c.createStereoPanner():c.createGain();if(p.pan)p.pan.value=Math.random()<.5?-.85:.85;p.connect(b);while(q<d-.4){const k=q/d,l=1.25-k*.65;hiss(p,'bandpass',820+k*400,2.4,t+q,l*.8,2,l*.5,0);hiss(p,'bandpass',470+k*160,2,t+q+l*.85,l,2.2,l*.3);tone(p,'sawtooth',62+k*22,54,t+q+l*.85,l*.9,.22);q+=l*1.95}}],
+ ['the ground groans',(b,t,d)=>{for(const f of[34,35.1,51.6]){const c=A.ctx,o=c.createOscillator(),l=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.9,t+d);l.type='lowpass';l.frequency.setValueAtTime(90,t);l.frequency.exponentialRampToValueAtTime(620,t+d);g.gain.value=.6;o.connect(l).connect(g).connect(b);o.start(t);o.stop(t+d)}for(let k=0;k<d*4;k++)hiss(b,'lowpass',130+k*26,.9,t+k/4+Math.random()*.1,.4,.9,.08)}],
+ ['a long howl under the door',(b,t,d)=>{for(const[m,v]of[[1,.55],[1.007,.4],[2.01,.16],[3.02,.07]]){const c=A.ctx,o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.type='triangle';o.frequency.setValueAtTime(165*m,t);o.frequency.exponentialRampToValueAtTime(233*m,t+d*.3);o.frequency.linearRampToValueAtTime(220*m,t+d*.6);o.frequency.exponentialRampToValueAtTime(392*m,t+d);l.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(7*m,t+d);l.connect(lg).connect(o.frequency);g.gain.value=v;o.connect(g).connect(b);for(const q of[o,l]){q.start(t);q.stop(t+d+.1)}}for(let k=0;k<d*2;k++)hiss(b,'bandpass',300+k*55,9,t+k/2,.9,1.1,.4)}]
+];
+function swell(k){if(!A.ctx)return 0;if(k===undefined)do k=Math.random()*RISE.length|0;while(k===swLast);swLast=k;const c=A.ctx,d=SWELL.lasts[0]+Math.random()*(SWELL.lasts[1]-SWELL.lasts[0]),t=now()+.05,g=c.createGain(),tail=c.createGain();
+ g.gain.setValueAtTime(.004,t);g.gain.exponentialRampToValueAtTime(.09*SWELL.loud,t+d*.45);g.gain.exponentialRampToValueAtTime(.62*SWELL.loud,t+d);g.gain.linearRampToValueAtTime(0,t+d+.035);
+ g.connect(A.out);tail.gain.value=Math.random()<.5?.55:.12;g.connect(tail).connect(A.rev);const lv=c.createGain();lv.gain.value=[2.8,2.8,2.1,1.25,.95,1.6,.7,.75][k];lv.connect(g);RISE[k][1](lv,t,d);sw={g,from:performance.now(),ms:d*1000};return d}
+function stopSwell(){if(sw&&A.ctx){sw.g.gain.cancelScheduledValues(now());sw.g.gain.setTargetAtTime(0,now(),.05)}sw=null}
+
+/* ---------- A vista em 3D ---------- */
+const V={ok:false,walk(){return Promise.resolve()},turn(){return Promise.resolve()},build(){},chalkNums(){},glimpse(){},face(){},size(){},out:0};
+const T=window.THREE, wait=ms=>new Promise(r=>setTimeout(r,ms));
+try{if(T){
+ const ren=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'}),scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.03,40);
+ $('view').prepend(ren.domElement);
+ const calm=new T.Color('#45442f'),bad=new T.Color('#2a120a'),fogC=calm.clone();scene.background=fogC;scene.fog=new T.FogExp2(0,.2);scene.fog.color=fogC;scene.add(cam);
+ const hemi=new T.HemisphereLight('#a8a57c','#2b2416',.55);scene.add(hemi);
+ const lamp=new T.PointLight('#ffd08a',1.5,13,1.4);lamp.position.set(.3,-.15,-.3);cam.add(lamp);
+ const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t};
+ const R=Math.random,blot=(g,x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
+ const wallTex=col=>tex(512,256,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){g.fillStyle='#00000026';g.fillRect(x,0,14,h);g.fillStyle='#ffffff10';g.fillRect(x+20,0,2,h);for(let y=12;y<h;y+=40){g.fillStyle='#e6d59a22';g.beginPath();g.ellipse(x+23,y+(x%64?20:0),4,8,0,0,7);g.fill()}}
+  for(let i=0;i<16;i++)blot(g,R()*w,R()*h,30+R()*70,'#1a1206'+(i%3?'66':'99'));
+  for(let i=0;i<9;i++){const x=R()*w,l=60+R()*170,q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'#5a2408aa');q.addColorStop(1,'#5a240800');g.fillStyle=q;g.fillRect(x,0,3+R()*9,l)}
+  for(let i=0;i<4;i++){const x=R()*w,y=60+R()*120;g.fillStyle='#8d8468';g.beginPath();g.moveTo(x,y);for(let a=1;a<9;a++)g.lineTo(x+Math.cos(a*.8)*(14+R()*30),y+Math.sin(a*.8)*(14+R()*34));g.fill()}
+  g.fillStyle='#241a0e';g.fillRect(0,h-34,w,34);g.fillStyle='#4a371d';g.fillRect(0,h-34,w,4)},3,1);
+ const wood=(a,rx,ry)=>tex(256,256,(g,w,h)=>{g.fillStyle=a;g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle=`rgba(0,0,0,${R()*.28})`;g.fillRect(0,y,w,32);g.fillStyle='#0b0703';g.fillRect(0,y,w,2);const j=R()*w;g.fillRect(j,y,2,32);for(let i=0;i<7;i++){g.fillStyle='#00000030';g.fillRect(R()*w,y+R()*32,40+R()*90,1)}}for(let i=0;i<6;i++)blot(g,R()*w,R()*h,20+R()*50,'#120a03aa')},rx,ry);
+ const ph=(map,o={})=>new T.MeshPhongMaterial({map,shininess:6,specular:'#1a1a10',...o});
+ const mWood=ph(wood('#5b4123',1,1)),mFloor=ph(wood('#574328',4,4)),mCeil=ph(tex(64,64,(g,w,h)=>{g.fillStyle='#3a3626';g.fillRect(0,0,w,h);for(let i=0;i<8;i++)blot(g,R()*w,R()*h,14,'#1a1206aa')},5,5)),mIron=new T.MeshPhongMaterial({color:'#3f3c33',shininess:40}),mCloth=new T.MeshPhongMaterial({color:'#8d8567',shininess:1}),mRust=ph(wood('#1c120b',1,1)),mPaper=new T.MeshBasicMaterial({color:'#f3ecd0'});
+ const box=(w,h,d,m,x,y,z,p)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);p.add(b);return b};
+ let room=new T.Group(),nums=new T.Group(),mons=[];scene.add(room,nums);
+ const at=i=>[(X(i)-3)*C,(Y(i)-3)*C];
+ // figura: um mineiro alto demais, com a luz na testa e sem olhos
+ const fig=tex(384,768,(g,w,h)=>{const m=w/2;g.lineJoin='round';
+  const body=g.createLinearGradient(60,0,w-60,0);body.addColorStop(0,'#0b0a07');body.addColorStop(.42,'#2c271b');body.addColorStop(1,'#070604');g.fillStyle=body;
+  g.beginPath();g.moveTo(m-22,196);g.bezierCurveTo(m-96,212,m-100,300,m-84,470);g.lineTo(m-70,752);g.lineTo(m-18,756);g.lineTo(m-4,520);g.lineTo(m+14,756);g.lineTo(m+66,750);g.lineTo(m+82,470);g.bezierCurveTo(m+104,300,m+92,210,m+22,196);g.fill();
+  g.strokeStyle='#14110b';g.lineWidth=27;g.lineCap='round';g.beginPath();g.moveTo(m-80,250);g.quadraticCurveTo(m-126,420,m-98,618);g.moveTo(m+80,250);g.quadraticCurveTo(m+122,430,m+104,640);g.stroke();
+  g.strokeStyle='#6d6349';g.lineWidth=6;for(const[s,y]of[[-98,618],[104,640]])for(let k=-2;k<3;k++){g.beginPath();g.moveTo(m+s+k*5,y);g.quadraticCurveTo(m+s+k*9,y+34,m+s+k*6,y+66);g.stroke()}
+  const f=g.createRadialGradient(m-10,130,8,m,150,66);f.addColorStop(0,'#b3a680');f.addColorStop(.6,'#6b5f43');f.addColorStop(1,'#1c170e');g.fillStyle=f;g.beginPath();g.ellipse(m,144,42,66,0,0,7);g.fill();
+  // a miner's face: lost in the shadow of the helmet, sunken cheeks, dark beard, two points of light
+  g.save();g.beginPath();g.ellipse(m,144,42,66,0,0,7);g.clip();
+  {let q=g.createLinearGradient(0,100,0,172);q.addColorStop(0,'#030201');q.addColorStop(.55,'#070503f2');q.addColorStop(1,'#07050300');g.fillStyle=q;g.fillRect(m-50,70,100,110);
+  q=g.createLinearGradient(m-4,0,m+42,0);q.addColorStop(0,'#05030200');q.addColorStop(1,'#050302f0');g.fillStyle=q;g.fillRect(m-10,70,60,150);
+  q=g.createLinearGradient(0,168,0,204);q.addColorStop(0,'#0a070300');q.addColorStop(1,'#0a0703');g.fillStyle=q;g.fillRect(m-50,160,100,60)}
+  blot(g,m-30,166,20,'#0a0703ff');blot(g,m+24,168,24,'#0a0703ff');
+  g.fillStyle='#8c7f5c';g.beginPath();g.moveTo(m-3,136);g.lineTo(m-9,164);g.lineTo(m+2,167);g.fill();
+  g.fillStyle='#040201';g.beginPath();g.ellipse(m-1,184,11,4.5,-.06,0,7);g.fill();g.restore();
+  g.strokeStyle='#0c0804';g.lineWidth=2.2;for(let i=0;i<46;i++){const x=m-34+i*1.5,e=Math.abs(i-22)/22;g.beginPath();g.moveTo(x,186+(i*7%9)-e*16);g.quadraticCurveTo(x+(i*5%7-3)*2,208,x*.86+m*.14+(i*3%5-2)*2,226+(i*11%20)-e*16);g.stroke()}
+  for(const x of[-17,16]){blot(g,m+x,135,6,'#d8cfa8aa');g.fillStyle='#f4eed6';g.beginPath();g.arc(m+x,135,x<0?1.7:1.2,0,7);g.fill()}
+  g.fillStyle='#17140c';g.beginPath();g.ellipse(m,98,56,40,0,Math.PI,0);g.lineTo(m+66,106);g.lineTo(m-66,106);g.fill();g.strokeStyle='#4b442f';g.lineWidth=3;g.beginPath();g.ellipse(m-4,97,48,34,0,Math.PI*1.05,Math.PI*1.6);g.stroke();
+  blot(g,m,84,84,'#ffb84ab0');g.fillStyle='#fff0bd';g.beginPath();g.arc(m,84,9,0,7);g.fill()});
+ const figure=()=>{const s=new T.Sprite(new T.SpriteMaterial({map:fig,transparent:true,opacity:0,depthWrite:false,fog:false,color:'#b9b491'}));s.scale.set(1.18,2.36,1);s.until=0;s.max=.95;return s};
+ const wispT=tex(128,128,(g,w)=>blot(g,w/2,w/2,w/2,'#a9a67c70'));
+ const wisps=[...Array(16)].map(()=>{const s=new T.Sprite(new T.SpriteMaterial({map:wispT,transparent:true,opacity:.42,depthWrite:false,fog:false}));s.scale.set(5+R()*3,2.2+R()*1.6,1);s.position.set(R()*16-8,.3+R()*1.6,R()*16-8);s.v=(R()-.5)*.35;scene.add(s);return s});
+ // a gaiola que levas na mão
+ const cage=new T.Group(),brass=new T.MeshPhongMaterial({color:'#8d6d2c',shininess:70,specular:'#ffe6a0',fog:false}),yel=new T.MeshPhongMaterial({color:'#f2c230',emissive:'#5a4200',fog:false}),blk=new T.MeshBasicMaterial({color:'#120d02',fog:false});
+ {const cy=(r,h,x,y,z,s=5)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,s),brass);m.position.set(x,y,z);cage.add(m)};cy(.23,.025,0,-.2,0,20);cy(.21,.02,0,-.17,0,20);{const m=new T.MeshPhongMaterial({color:'#4a3714',shininess:12,specular:'#33260c',fog:false});cage.children.forEach(c=>c.material=m)}
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;cy(.0045,.32,Math.cos(a)*.205,-.02,Math.sin(a)*.205)}
+  for(const y of[-.03,.14]){const t=new T.Mesh(new T.TorusGeometry(.205,.006,5,28),brass);t.rotation.x=Math.PI/2;t.position.y=y;cage.add(t)}
+  for(let i=0;i<6;i++){const t=new T.Mesh(new T.TorusGeometry(.205,.0045,4,18,Math.PI),brass);t.position.y=.14;t.rotation.y=i/6*Math.PI;cage.add(t)}
+  const rg=new T.Mesh(new T.TorusGeometry(.04,.007,5,14),brass);rg.position.y=.385;cage.add(rg);cy(.006,.38,0,-.012,0);cage.children[cage.children.length-1].rotation.z=Math.PI/2}
+ const bird=new T.Group(),ball=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const b=new T.Mesh(new T.SphereGeometry(r,12,9),m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);bird.add(b);return b};
+ ball(.062,yel,0,0,0,.95,1.15,1.25);ball(.043,yel,-.012,.078,.03);ball(.007,blk,-.045,.087,.05);ball(.007,blk,.02,.087,.066);ball(.045,new T.MeshPhongMaterial({color:'#b98412',fog:false}),.045,-.005,-.02,.4,1,1.4);{const k=new T.Mesh(new T.ConeGeometry(.012,.034,6),new T.MeshPhongMaterial({color:'#d9793a',fog:false}));k.position.set(-.02,.073,.082);k.rotation.x=Math.PI/2;bird.add(k);const tl=new T.Mesh(new T.BoxGeometry(.03,.008,.1),yel);tl.position.set(0,-.05,-.09);tl.rotation.x=.5;bird.add(tl)}
+ bird.position.y=.062;bird.scale.setScalar(1.14);bird.rotation.y=-.5;cage.add(bird);const hold=new T.Group(),swing=new T.Group();swing.position.y=.385;cage.position.y=-.385;swing.add(cage);hold.add(swing);cam.add(hold);
+ const COL=['#6f6a3f','#4f5a45','#74603a','#6b4a34','#6f7566','#4c4a40','#3b3022'];
+ V.build=g=>{scene.remove(room);room=new T.Group();scene.add(room);mons=[];const S2=N*C,h=3.7,wm=ph(wallTex(COL[g.night]));
+  const pl=(w,hh,m,x,y,z,rx,ry)=>{const p=new T.Mesh(new T.PlaneGeometry(w,hh),m);p.position.set(x,y,z);p.rotation.set(rx,ry,0);room.add(p)};
+  pl(S2,S2,mFloor,0,0,0,-Math.PI/2,0);pl(S2,S2,mCeil,0,h,0,Math.PI/2,0);
+  pl(S2,h,wm,0,h/2,-S2/2,0,0);pl(S2,h,wm,0,h/2,S2/2,0,Math.PI);pl(S2,h,wm,-S2/2,h/2,0,0,Math.PI/2);pl(S2,h,wm,S2/2,h/2,0,0,-Math.PI/2);
+  for(let i=0;i<3;i++)box(S2,.18,.2,mWood,0,h-.1,(i-1)*4.6,room);
+  const dg=new T.Group();dg.back=1;dg.position.z=0;dg.cz=-S2/2;dg.cx=at(g.door)[0];room.add(dg);const[dx]=at(g.door);box(1.24,2.3,.1,mWood,dx,1.15,-S2/2+.04,dg);box(1.02,2.16,.1,mRust,dx,1.08,-S2/2+.08,dg);const cr=box(1,.05,.04,new T.MeshBasicMaterial({color:'#ffcf73'}),dx,.03,-S2/2+.15,dg);cr.renderOrder=1;for(const[w,h2,x,y]of[[.045,2.16,-.53,1.08],[.045,2.16,.53,1.08],[1.1,.045,0,2.18]])box(w,h2,.04,cr.material,dx+x,y,-S2/2+.13,dg);const kb=new T.Mesh(new T.SphereGeometry(.05,8,6),brass);kb.position.set(dx+.38,1.02,-S2/2+.17);dg.add(kb);
+  g.walls.forEach((i,k)=>{const o=new T.Group(),[x,z]=at(i);o.position.set(x,0,z);o.rotation.y=(i%4)*Math.PI/2;o.back=1;o.cx=x;o.cz=z;room.add(o);
+   if((k+g.night)%3===0){box(1.3,2.25,.75,mWood,0,1.12,0,o);box(.6,1.95,.05,mWood,-.31,1.12,.39,o);const d=box(.6,1.95,.05,mWood,.42,1.12,.5,o);d.rotation.y=-.55}
+   else if((k+g.night)%3===1){for(const z2 of[-.85,.85]){box(1,.05,.05,mIron,0,z2<0?1.15:.75,z2,o);for(let j=-2;j<3;j++)box(.035,z2<0?1.1:.7,.035,mIron,j*.24,z2<0?.58:.37,z2,o)}box(1,.2,1.65,mCloth,0,.5,0,o);box(.7,.14,.35,mCloth,0,.66,-.6,o)}
+   else{box(1.25,.07,.8,mWood,0,.8,0,o);for(const a of[-.55,.55])for(const b of[-.32,.32])box(.07,.8,.07,mWood,a,.4,b,o);const c=box(.45,.05,.45,mWood,.1,.46,.62,o);c.rotation.z=1.2}});
+  g.items.forEach(i=>{const o=new T.Group(),[x,z]=at(i);o.position.set(x,0,z);o.it=i;box(.5,.34,.4,mWood,0,.17,0,o).rotation.y=.3;const p=box(.3,.01,.4,mPaper,0,.36,0,o);p.rotation.y=.6;const gl=new T.Sprite(new T.SpriteMaterial({map:wispT,color:'#ffe9a0',transparent:true,opacity:.7,depthWrite:false}));gl.scale.set(1.1,.8,1);gl.position.y=.45;o.add(gl);o.visible=!g.got.includes(i);room.add(o)});
+  {const m=new T.Mesh(new T.PlaneGeometry(S2,S2),new T.MeshBasicMaterial({map:gridT,transparent:true,opacity:.5,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.006;room.add(m)}
+  V.chalkNums(g);const[x,z]=at(g.pos);eye.x=x;eye.z=z;eye.a=-g.dir*Math.PI/2};
+ // where you stand. The camera sits a little behind and above, so the floor tiles around you can be seen
+ const eye={x:0,z:0,a:0,bob:0,off:0,pit:0},floorL=new T.PointLight('#ffd08a',1.15,9,1.3);scene.add(floorL);
+ const gridT=tex(896,896,(g,w)=>{g.strokeStyle='#e9ddb0';for(let k=0;k<=7;k++)for(let p=0;p<w;p+=9){g.lineWidth=1.5+R()*2.4;g.globalAlpha=.25+R()*.6;const o=()=>k*128+(R()-.5)*2.4;g.beginPath();g.moveTo(o(),p);g.lineTo(o(),p+8);g.moveTo(p,o());g.lineTo(p+8,o());g.stroke()}});
+ const glowQ=tex(128,128,(g,w)=>{const q=g.createRadialGradient(64,64,10,64,64,88);q.addColorStop(0,'#fffaf000');q.addColorStop(1,'#fff4e0cc');g.fillStyle=q;g.fillRect(5,5,118,118);g.strokeStyle='#fffaf0';g.lineWidth=3.5;g.strokeRect(6,6,116,116)}),crossT=tex(128,128,g=>{g.strokeStyle='#d8432a';g.lineCap='round';g.lineWidth=11;g.beginPath();g.moveTo(26,24);g.lineTo(104,102);g.moveTo(102,27);g.lineTo(24,100);g.stroke();g.lineWidth=4;g.globalAlpha=.6;g.beginPath();g.moveTo(32,22);g.lineTo(108,96);g.stroke()});
+ V.project=i=>{const[x,z]=at(i),v=new T.Vector3(x,0,z).project(cam),b=$('view').getBoundingClientRect();return[(v.x+1)/2*b.width,(1-v.y)/2*b.height]};
+ V.pick=(px,py)=>{const b=$('view').getBoundingClientRect(),q=new T.Raycaster(),h=new T.Vector3();q.setFromCamera({x:(px-b.left)/b.width*2-1,y:1-(py-b.top)/b.height*2},cam);if(!q.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),h))return -1;const x=Math.floor(h.x/C+N/2),y=Math.floor(h.z/C+N/2);return x<0||y<0||x>=N||y>=N?-1:id(x,y)};
+ const digit={},dig=n=>digit[n]||(digit[n]=tex(128,128,g=>{g.fillStyle='#f4f0e2';g.font='700 118px "Grenze Gotisch",Georgia,serif';g.textAlign='left';g.textBaseline='alphabetic';const m=g.measureText(n);g.fillText(n,64-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,64+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);g.globalCompositeOperation='destination-out';for(let i=0;i<420;i++){g.fillStyle='#000';g.fillRect(R()*128,R()*128,2,1.6)}}));
+ V.chalkNums=g=>{while(nums.children.length){const c=nums.children[0];c.material.dispose();c.geometry.dispose();nums.remove(c)}
+  const lay=(i,map,size,op,o={})=>{const[x,z]=at(i),p=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map,transparent:true,opacity:op,depthWrite:false,...o.m}));p.rotation.x=-Math.PI/2;p.position.set(x,o.y||.012,z);p.cx=x;p.cz=z;Object.assign(p,o);nums.add(p);return p};
+  for(const k in g.seen){const cur=+k===g.pos;lay(+k,dig(g.seen[k].n),cur?1.5:1.35,cur?1:g.seen[k].t<g.moved?.4:.95,{spin:1,cur,m:cur?{color:'#ffd64a',fog:false}:{}})}
+  for(const i of g.marks)lay(i,crossT,1.6,.95,{spin:1,y:.014});
+  if(playing)for(let d=0;d<4;d++){const n=next(g.pos,d);if(n>=0&&(!g.tut||n===LES[lesson].c&&LES[lesson].do==='walk')&&!g.walls.includes(n)&&!g.marks.includes(n))lay(n,glowQ,1.94,.6,{near:1,y:.009})}
+  room.children.forEach(o=>{if(o.it!==undefined)o.visible=!g.got.includes(o.it)})};
+ V.glimpse=(i,ms=1500,max=.95)=>{const s=figure(),[x,z]=at(i);s.position.set(x,1.16,z);s.until=performance.now()+ms;s.max=max;scene.add(s);mons.push(s)};
+ const ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);let mv=null;
+ const anim=(ms,f)=>new Promise(r=>{mv={t0:performance.now(),ms:still?1:ms,f,r}});
+ V.turn=(a,b)=>{let d=((b-a)%4+4)%4;if(d===3)d=-1;if(d===2&&eye.off>0)d=-2;const r0=-a*Math.PI/2+eye.off,r1=-a*Math.PI/2-d*Math.PI/2,p0=eye.pit;if(Math.abs(r1-r0)<.001&&!p0)return Promise.resolve();eye.off=0;eye.a=r0;return anim(160+Math.abs(r1-r0)*170,k=>{const e=ease(k);eye.a=r0+(r1-r0)*e;eye.pit=p0*(1-e)})};
+ V.drag=(dx,dy)=>{eye.off=Math.max(-3.1,Math.min(3.1,dx));eye.pit=Math.max(-.16,Math.min(.2,dy))};
+ V.walk=(a,b)=>{const[x0,z0]=at(a),[x1,z1]=at(b);return anim(640,k=>{const e=ease(k);eye.x=x0+(x1-x0)*e;eye.z=z0+(z1-z0)*e;eye.bob=still?0:Math.abs(Math.sin(k*Math.PI*2))*.06;swing.rotation.z=Math.sin(k*Math.PI*2)*.3;swing.rotation.x=Math.sin(k*Math.PI)*.16})};
+ let faceS=null;V.face=on=>{if(faceS){cam.remove(faceS);faceS=null}if(on){faceS=figure();faceS.material.opacity=1;faceS.material.color.set('#fff');faceS.material.depthTest=false;faceS.renderOrder=9;faceS.scale.set(1.18,2.36,1);faceS.position.set(0,-.72,-.62);cam.add(faceS)}};
+ V.size=()=>{const r=$('view').getBoundingClientRect();if(!r.width)return;ren.setPixelRatio(Math.min(1.5,Math.max(.75,420/r.width)));ren.setSize(r.width,r.height,false);{const z=ren.getDrawingBufferSize(new T.Vector2());rt.setSize(z.x,z.y);pm.uniforms.s.value.copy(z)}cam.aspect=r.width/r.height;cam.fov=!playing?(cam.aspect<.8?74:58):cam.aspect<.75?86:cam.aspect<1.2?74:66;cam.updateProjectionMatrix();const t=playing;const hh=Math.tan(cam.fov*Math.PI/360);if(t){const H=r.height,un=2*hh*1.25/H,low=H<=480?8:H*.082,own=H*(.5+Math.tan(Math.atan(3/3.05)-(cam.aspect<.75?.64:.62))/hh/2),px=Math.max(70,Math.min(290,H-low-own-H*.055)),k=px*un/.62;hold.scale.setScalar(k);hold.position.set(0,(-H/2+low)*un+.215*k,-1.25)}else{hold.position.set(0,-.12,-.75);hold.scale.setScalar(.5)}};
+ // FILM LOOK: change these numbers to taste. colour 0 = black and white, 1 = full colour
+ const FILM={colour:.05,light:2.05,contrast:1.5,grain:.11,vignette:1.02,scratches:.4,dust:.28,shake:1}; // scratches and dust: how often, 0 to 1
+ const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.LinearFilter,magFilter:T.LinearFilter}),post=new T.Scene(),pc=new T.OrthographicCamera(-1,1,1,-1,0,1),pm=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{m:{value:rt.texture},t:{value:0},s:{value:new T.Vector2(4,4)},f:{value:0}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`precision highp float;varying vec2 v;uniform sampler2D m;uniform float t,f;uniform vec2 s;
+  float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+  float L(vec3 c){return dot(c,vec3(.24,.48,.36));}
+  void main(){vec2 u=v+vec2(h(vec2(t,1.))-.5,h(vec2(t,2.))-.5)*.0022;if(h(vec2(t,5.))>.985)u.y+=.012;vec3 c=texture2D(m,u).rgb;float g=0.;for(int i=0;i<8;i++){float a=float(i)*.785;g+=max(0.,L(texture2D(m,u+vec2(cos(a),sin(a)*s.x/s.y)*.014).rgb)-.45);}
+  float l0=max(L(c),.02),l=(l0+g*.07)*${FILM.light.toFixed(2)};l*=1.+(h(vec2(t,3.))-.5)*.045;l=l/(1.+l*.4);l=pow(clamp(l,0.,1.),${FILM.contrast.toFixed(2)})*1.4;
+  vec2 q=(v-vec2(.5,.47))*vec2(1.,.94);l*=1.-smoothstep(.2,.74,length(q))*${FILM.vignette.toFixed(2)}*(.84+f*.16);
+  l+=(h(gl_FragCoord.xy+t*17.)+h(gl_FragCoord.yx*.5+t*31.)-1.)*${FILM.grain.toFixed(2)}*(.25+smoothstep(0.,.4,l)*(1.-l*.6))*(1.+f*.5);
+  // scratches stay for about half a second and flicker; dust lasts one frame
+  for(int i=0;i<3;i++){float a=float(i)*13.7,z=floor((t+a)/(7.+float(i)*4.));if(h(vec2(z,a+9.))<${FILM.scratches.toFixed(2)}&&h(vec2(t,a+3.))>.25){float x=h(vec2(z,a+4.))+sin(v.y*3.+z)*.0025+(h(vec2(t,a))-.5)*.002,w=(.6+h(vec2(z,a+6.))*1.1)/s.x,b=smoothstep(w,0.,abs(v.x-x))*smoothstep(.0,.25,h(vec2(floor(v.y*26.)+z,a+t*.01))+.1);l+=b*(h(vec2(z,a+8.))>.35?.2:-.3);}}
+  for(int i=0;i<3;i++){float a=float(i)*7.3+40.;if(h(vec2(t,a))<${FILM.dust.toFixed(2)}){vec2 d=(v-vec2(h(vec2(t,a+1.)),h(vec2(t,a+2.))))*vec2(s.x/s.y,1.);float an=h(vec2(t,a+3.))*6.3;d=mat2(cos(an),-sin(an),sin(an),cos(an))*d;d.x+=d.y*d.y*9.;float z=.0015+h(vec2(t,a+4.))*.0035;l+=(1.-smoothstep(.55,1.,length(d/vec2(z,z*(1.+h(vec2(t,a+5.))*6.)))))*(h(vec2(t,a+6.))>.5?.3:-.4);}}
+  float k=smoothstep(.3,.5,min(c.r,c.g)-c.b);vec3 o=max(l,0.)*mix(mix(vec3(.90,.95,1.),vec3(1.,.985,.94),clamp(l,0.,1.)),clamp(c/l0,0.,2.4),mix(${FILM.colour.toFixed(2)},.92,k));gl_FragColor=vec4(o,1.);}`});
+ post.add(new T.Mesh(new T.PlaneGeometry(2,2),pm));
+ let last=performance.now(),mood=0,kick=0,rise=0;V.kick=v=>{kick=Math.max(kick,v)};
+ // THE VEIL: every so often the fog thickens and the lamp sinks for a few seconds
+ const VEIL={every:[15,30],lasts:[3.5,6.5],strength:1};let v0=performance.now()+9000,vd=4500,veil=0;
+ const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(mv){const k=Math.min(1,(performance.now()-mv.t0)/mv.ms),m=mv;m.f(k);if(k===1){mv=null;m.r()}}
+  for(const w of wisps){w.position.x+=w.v*dt;if(w.position.x>8||w.position.x<-8)w.v*=-1;w.material.opacity=.4*(1-mood*.4)*Math.min(1,Math.max(0,w.position.distanceTo(cam.position)-1.2)/2)}
+  rise=sw?Math.min(1,(performance.now()-sw.from)/sw.ms)**2:0;{const p=(t-v0)/vd;veil=playing&&p>0&&p<1?Math.sin(p*Math.PI)**1.4*VEIL.strength:0;if(p>=1){const a=(x)=>(x[0]+Math.random()*(x[1]-x[0]))*1000;vd=a(VEIL.lasts);v0=t+a(VEIL.every)/(1+mood)}}
+  const n=G&&playing?count(G,G.pos):0;mood+=((Math.min(3,n)/3)-mood)*dt*1.2;fogC.copy(calm).lerp(bad,mood);if(!playing)fogC.multiplyScalar(.9);scene.fog.density=playing?.098+mood*.022+veil*.13:.17;fogC.multiplyScalar(1-veil*.35);
+  const off=V.out>performance.now();lamp.intensity=off?0:(playing?.5:1)*(1.5-mood*.4)*(still?1:.93+Math.sin(t*.011)*.04+Math.sin(t*.037)*.03);hemi.intensity=off?.02:.55-mood*.22;if(off)fogC.multiplyScalar(.05);
+  mons=mons.filter(s=>{const live=s.until>performance.now();s.material.opacity+=((live?s.max:0)-s.material.opacity)*Math.min(1,dt*(live?7:3.5));if(!live&&s.material.opacity<.02){scene.remove(s);s.material.dispose();return false}return true});
+  const alive=!G||G.bird||!playing;if(alive){const sing=t<V.sing;bird.position.y=.062+(sing&&!still?Math.abs(Math.sin(t*.02))*.022:0);bird.rotation.z=n>1&&!still?Math.sin(t*.05)*.05:0;bird.rotation.x=n>1?.35:sing?-.2:0}else{bird.rotation.x=0;bird.rotation.z=Math.PI/2+.4;bird.position.y=-.115}
+  if(!still&&!mv){const w=1+mood*1.4;swing.rotation.z+=(Math.sin(t*.0016)*.1*w-swing.rotation.z)*dt*3;swing.rotation.x+=(Math.sin(t*.0011)*.05*w-swing.rotation.x)*dt*3}
+  {const p=playing,B=p?3.05:0,yaw=eye.a+eye.off,fx=-Math.sin(yaw),fz=-Math.cos(yaw);cam.position.set(eye.x-fx*B,(p?3:1.5)+eye.bob,eye.z-fz*B);{// hand-held camera: a slow drift, more nervous when they are close, and a jolt when something moves
+    kick*=Math.pow(.03,dt);const w=still?0:FILM.shake,a=w*(1+mood*1.5+rise*2.6),q=t*.001,n=(f,o)=>Math.sin(q*f+o)*.6+Math.sin(q*f*2.3+o*1.7)*.4,j=()=>(Math.random()-.5)*kick*w;
+    cam.position.x+=n(1.1,1)*.02*a+j()*.12;cam.position.y+=n(1.4,4)*.016*a+j()*.1;cam.rotation.set((p?(cam.aspect<.75?-.64:-.62):0)+eye.pit+n(1.3,2)*.0055*a+n(7.7,3)*.0011*a+j()*.03,yaw+n(.9,5)*.007*a+n(8.9,1)*.0011*a,n(.7,6)*.008*a+j()*.03,'YXZ')}floorL.position.set(eye.x+fx*1.5,1.25,eye.z+fz*1.5);floorL.intensity=p&&!off?1.15*(1-veil*.6)*(1-rise*.45)*(still?1:.94+Math.sin(t*.013)*.05):0;
+   for(const o of room.children)if(o.back)o.visible=!p||(o.cx-eye.x)*fx+(o.cz-eye.z)*fz>-1.1;
+   for(const q of nums.children){if(q.spin){q.rotation.z=yaw;const f=(q.cx-eye.x)*fx+(q.cz-eye.z)*fz;q.visible=!p||f>-.8||Math.abs((q.cx-eye.x)*fz-(q.cz-eye.z)*fx)>1.2}if(q.cur){q.material.opacity=1}if(q.near)q.material.opacity=mv?.12:still?.6:.42+Math.sin(t*.0042)*.2}}
+  pm.uniforms.t.value=still?1:Math.floor(t/62)%997;pm.uniforms.f.value=Math.min(1.7,mood+veil*.8+rise*.7);ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);ren.render(post,pc)};
+ V.sing=0;V.ok=true;V.veil=(ms=6000)=>{v0=performance.now();vd=ms};V.title=()=>{const g=make(20611,3);g.seen={};g.pos=id(3,5);g.dir=0;g.walls=[id(1,3),id(5,2),id(0,1),id(6,4)];g.door=3;V.build(g);V.glimpse(id(2,2),1e9,.95);V.glimpse(id(4,2),1e9,.95);V.glimpse(id(1,0),1e9,.55);V.glimpse(id(5,0),1e9,.55)};
+ V.clear=()=>{mons.forEach(s=>scene.remove(s));mons=[]};
+ new ResizeObserver(V.size).observe($('view'));document.fonts&&document.fonts.load('700 30px "Grenze Gotisch"').then(()=>{for(const k in digit)delete digit[k];if(G&&playing)V.chalkNums(G)}).catch(()=>{});
+ requestAnimationFrame(loop);
+}}catch(e){console.error(e)}
+/* ---------- Ecrã ---------- */
+let capT;const say=(t,ms=4200,ic)=>{const c=$('cap');c.textContent=t;if(ic)c.insertAdjacentHTML('afterbegin',`<svg class="i" aria-hidden="true"><use href="#${ic}"/></svg>`);c.style.opacity=1;clearTimeout(capT);capT=setTimeout(()=>{c.style.opacity=0;capT=setTimeout(()=>c.textContent='',650)},ms)};
+let subT;const cc=(t,ms=2600)=>{if(!S.caps)return;$('sub').textContent=t;clearTimeout(subT);subT=setTimeout(()=>$('sub').textContent='',ms)};
+const show=i=>{$(i).hidden=false;$(i).scrollTop=0;$(i).querySelector('button')?.focus({preventScroll:true})},hide=i=>{$(i).hidden=true};
+const btns=(el,list)=>{el.replaceChildren(...list.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'alt';b.onclick=f;return b}))};
+$('map').innerHTML=[...Array(N*N)].map((_,i)=>`<button data-i="${i}"></button>`).join('');
+const cells=[...$('map').children];
+// how far below the middle the baseline must sit so the figures look centred
+let NY=8;const measure=()=>{try{const g=document.createElement('canvas').getContext('2d');g.font='700 100px "Grenze Gotisch",Georgia,serif';const m=g.measureText('0');NY=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2*.25}catch(e){}};measure();document.fonts&&document.fonts.load('700 25px "Grenze Gotisch"').then(()=>{measure();if(G&&playing)draw()}).catch(()=>{});
+function draw(){cells.forEach((b,i)=>{const s=G.seen[i],me=i===G.pos,wall=G.walls.includes(i),it=G.items.includes(i)&&!G.got.includes(i),mk=G.marks.includes(i),nr=!wall&&[0,1,2,3].some(d=>next(G.pos,d)===i);
+  b.className=[me&&'me',s&&'seen',s&&s.t<G.moved&&'old',wall&&'wall',it&&'it',i===G.door&&'door',mk&&'x',nr&&'near'].filter(Boolean).join(' ');
+  b.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">${mk?'<path d="M7 7l18 18M25 7L7 25" stroke="#0a0a09" stroke-width="4" stroke-linecap="round"/>':s&&i!==G.door?`<text x="16" y="${16+NY}">${s.n}</text>`:''}${me?`<path transform="rotate(${G.dir*90} 16 16)" d="M10 -1h12l-6-8z" fill="#e9b92c" stroke="#0a0a09" stroke-width="1.6"/>`:''}</svg>`;
+  b.setAttribute('aria-label',`Column ${X(i)+1}, row ${Y(i)+1}`+(me?', you are here':'')+(wall?', furniture':'')+(it?', page':'')+(i===G.door?', door':'')+(mk?', marked':'')+(s?`, number ${s.n}`:''))});
+ $('listenT').innerHTML=`Listen<i class="pp" role="img" aria-label="${G.listens} left">${'<b></b>'.repeat(G.listens)}${'<u></u>'.repeat(4-G.listens)}</i>`;$('listen').disabled=!G.listens;$('chalk').setAttribute('aria-pressed',chalkOn);
+ V.chalkNums(G);if(!G.tut){S.G=G;save()}
+ const n=count(G,G.pos),sg=[...$('song').querySelectorAll('b')],lit=G.bird?Math.max(0,3-n):0;sg.forEach((b,i)=>b.className=(i<3?2-i:i-3)<lit?'on':'');$('song').className=G.bird?'':'dead';
+ $('listen').className='plq'+(n&&!S.tipL&&G.listens?' hint':'')}
+// a mark on the edge of the frame shows where a sound comes from: top is ahead, bottom is behind
+function ping(i){if(!S.caps||i===G.pos)return;const e=ear(i),p=document.createElement('div');p.className='ping';p.style.left=50+e.side*41+'%';p.style.top=48-e.front*26+'%';p.innerHTML=`<svg viewBox="0 0 48 48" style="transform:rotate(${Math.atan2(e.side,e.front)}rad)"><path d="M15 32c5-4 13-4 18 0M9 23c8-7 22-7 30 0M3 14c12-10 30-10 42 0"/></svg>`;$('view').append(p);setTimeout(()=>p.remove(),1800)}
+for(const k of['knock','drag']){const f=snd[k];snd[k]=(i,...a)=>{ping(i);return f(i,...a)}}
+// first-time advice, each shown once
+const tip=(k,t,ic)=>{if(S.tips&&S.tips[k])return false;(S.tips=S.tips||{})[k]=1;say(t,7500,ic);return true};
+
+/* ---------- Jogo ---------- */
+let singAt=0,ghostAt=0,heartAt=0,birdSaid=-1;
+setInterval(()=>{if(!playing||!G||document.hidden||!$('note').hidden)return;const t=performance.now(),n=count(G,G.pos);
+ // swells: grow, cut, then a few seconds of nothing at all
+ // music and small sounds step aside for the swells
+ if(A.ctx&&A.ctx.state==='running'){const quiet=sw||t<hush;A.duck.gain.setTargetAtTime(quiet?0:1,now(),quiet?.5:1.8);if(!musAt)musAt=t+3500;if(mus&&t>mus.until){mus=null;musAt=t+between(MUSIC.away)*1000}if(!mus&&t>musAt&&!quiet)musicOn();
+  if(!smAt)smAt=t+9000;if(t>smAt){if(!quiet&&!busy&&!G.tut)small();smAt=t+between(SMALL.every)*1000}}
+ if(!G.tut){if(!swAt)swAt=t+13000+Math.random()*7000;
+  if(!sw&&t>swAt&&!busy&&A.ctx&&A.ctx.state==='running'){const d=swell();cc(RISE[swLast][0],d*620)}
+  if(sw&&t>sw.from+sw.ms+40){sw=null;hush=t+2600;singAt=Math.max(singAt,t+2900);const w=SWELL.every;swAt=t+(w[0]+Math.random()*(w[1]-w[0]))*1000*(1-Math.min(3,n)*.12);cc('nothing',1700);V.kick&&V.kick(.35);if(Math.random()<.35){const far=G.mon.filter(m=>cheb(m,G.pos)>1);if(far.length)V.glimpse(far[Math.random()*far.length|0],520,.9)}}}
+ if(A.ctx)A.drone.gain.setTargetAtTime(t<hush?.015:.32+Math.min(3,n)*.14,now(),t<hush?.05:1.2);
+ if(G.bird){if(n!==birdSaid&&!busy){birdSaid=n;if(n)cc(['','the canary sings low','the canary scarcely chirps'][n]||'the canary is silent');singAt=Math.min(singAt,t+500)}
+  if(t>singAt&&n<3){snd.sing(n);V.sing=t+(n?250:800);if(!n)cc('the canary sings',1300);singAt=t+(n===0?2300+Math.random()*2200:n===1?5000+Math.random()*3000:10000)}}
+ if(n>1&&t>heartAt){snd.heart();heartAt=t+(n>2?720:1050)}
+ if(t>ghostAt&&!G.tut&&!sw){ghostAt=t+17000+Math.random()*14000;const far=G.mon.filter(m=>cheb(m,G.pos)>2);if(far.length&&!busy){const m=far[Math.random()*far.length|0];V.glimpse(m,900,.7);if(Math.random()<.5){snd.knock(m,.3,1);cc('a single knock, far away')}}}
+},120);
+async function face(d){if(d===G.dir)return;const a=G.dir;G.dir=d;await V.turn(a,d)}
+async function look(k){if(busy||!playing)return;busy=true;if(G.tut){await face((G.dir+k+4)%4);await wait(650);await face(0);busy=false;return tutLook()}await face((G.dir+k+4)%4);draw();busy=false}
+function mark(i){if(G.tut){if(!tutOK('mark',i))return;G.marks=[i];snd.chalk();chalkOn=false;draw();return advance()}if(i<0||i===G.pos||G.walls.includes(i)||i===G.door)return;const k=G.marks.indexOf(i);k<0?G.marks.push(i):G.marks.splice(k,1);snd.chalk();draw()}
+const bigMap=on=>{$('mapw').className=on?'big':'';$('mapb').textContent=on?'Close':'';$('mapb').setAttribute('aria-label',on?'Close the map':'Open the map');$('mapb').setAttribute('aria-expanded',on)};$('mapb').onclick=()=>bigMap(!$('mapw').className);
+async function go(i){
+ if(busy||!playing)return;
+ if(chalkOn)return mark(i);
+ if(G.tut&&!tutOK('walk',i))return;
+ const d=[0,1,2,3].find(d=>next(G.pos,d)===i);
+ if(d===undefined){if(i!==G.pos)say('One step at a time. Tap a pale tile.');return}
+ if(G.walls.includes(i)){say('There is furniture in the way.');return}
+ if(G.marks.includes(i)){say('You crossed that tile out. Remove the mark first.');return}
+ bigMap(false);busy=true;if((d-G.dir+4)%4===2)await face(d);
+ const hit=G.mon.indexOf(i);
+ if(hit>=0)return touch(hit);
+ snd.step();const from=G.pos;await V.walk(from,i);G.pos=i;G.t++;await arrive();
+}
+async function arrive(){
+ if(G.tut)return tutArrive();
+ let r=read(G);if(r.lie&&G.bird){snd.sour();singAt=performance.now()+2200;cc('the canary sings false');if(!S.sour){S.sour=1;say('This number lies. The canary knows.',7000,'canary')}}
+ birdSaid=-1;draw();
+ {const n=count(G,G.pos);if(!r.lie){if(G.t===1&&!n)tip('zero','Nought. No one is beside you.','num');else if(G.t===2&&!n&&!S.tipD)tip('drag','Drag to look around.','drag');else if(n)tip('near',n===1?'One of them is beside you. Listen before you step.':n+' of them are beside you. Listen before you step.','ear')||(!G.bird||n<3||tip('hush','When he stops singing, do not guess.','canary'))}}
+ if(G.t===G.dark){V.out=performance.now()+1900;cc('the light dies. someone breathes',2400);snd.breath(Math.random()<.5?-.9:.9);await wait(still?300:1900)}
+ const it=G.items.indexOf(G.pos);
+ if(it>=0&&!G.got.includes(G.pos)){G.got.push(G.pos);draw();snd.paper();const s=STORY[G.night][G.got.length];await new Promise(res=>{$('nT').textContent=s[0];$('nB').textContent=s[1];btns($('nR'),[['Keep it',()=>{hide('note');res()},'go']]);show('note')});if(G.got.length===3)say('You have the three pages. Leave this room.',5000,'page')}
+ if(G.pos===G.door){if(G.got.length<3){const stay=await new Promise(res=>{$('nT').textContent='The door';$('nB').textContent=G.got.length===2?'There is still a page in here. If you leave, it is lost.':`There are still ${3-G.got.length} pages in here. If you leave, they are lost.`;btns($('nR'),[['Leave',()=>{hide('note');res(false)},'go'],['Go back',()=>{hide('note');res(true)}]]);show('note')});if(!stay){return finish(true)}}else return finish(true)}
+ turnPass();draw();busy=false;
+}
+function turnPass(){if(G.tut)return setTimeout(advance,900);if(G.t%DIFF[G.night][1]===0&&G.t){const i=creep(G);if(i>=0){const m=G.mon[i];snd.drag(m);snd.knock(m,1.5,2);V.glimpse(m,1700);V.kick&&V.kick(.7);cc('something drags itself '+where(m),3200);const r=read(G);birdSaid=-1;if(r.changed)say('The number beneath you has changed.')}}}
+async function touch(i){
+ V.out=0;V.face(true);V.kick&&V.kick(2.2);snd.hit();if(navigator.vibrate)try{navigator.vibrate(260)}catch(e){}
+ cc('a scream',1200);await wait(850);V.out=performance.now()+1500;V.face(false);
+ if(!G.bird){await wait(900);return finish(false)}
+ G.bird=false;G.t++;banish(G,i);read(G);draw();await wait(700);say('The canary is dead. He will not sing again.',6500);busy=false}
+$('listen').onclick=async()=>{if(busy||!playing||!G.listens||G.tut&&!tutOK('listen'))return;busy=true;S.tipL=1;G.listens--;G.t++;const near=G.mon.filter(m=>cheb(m,G.pos)<=1);
+ if(!near.length){say('Silence. No one stands beside you.');await wait(700)}
+ else{for(const m of near){snd.knock(m,0,3);cc('knocking '+where(m),1500);await wait(1500)}cc('knocking: '+near.map(where).join('; '),6000)}
+ turnPass();draw();busy=false};
+$('chalk').onclick=()=>{if(G.tut&&LES[lesson].do!=='mark')return tutOK('mark');chalkOn=!chalkOn;$('chalk').setAttribute('aria-pressed',chalkOn);say(chalkOn?'Tap a tile to cross it out.':'Tap to walk again.')};
+$('map').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+{let p0=null,hold=0,drag=false;const v=$('view'),W=()=>v.clientWidth,settle=async()=>{const da=drag?drag:0;drag=false;if(G.tut){busy=true;await V.turn(0,0);busy=false;if(Math.abs(da)>.25)tutLook();return}let k=Math.round(-da/(Math.PI/2));if(!k&&Math.abs(da)>.36)k=da>0?-1:1;if(k){S.tipD=1;return look(k)}busy=true;await V.turn(G.dir,G.dir);busy=false};
+ v.addEventListener('pointerdown',e=>{if(!playing||p0)return;p0=[e.clientX,e.clientY];drag=false;try{v.setPointerCapture(e.pointerId)}catch(x){}clearTimeout(hold);hold=setTimeout(()=>{if(p0&&!busy&&!drag){const c=V.pick?V.pick(p0[0],p0[1]):-1;p0=null;mark(c)}},480)});
+ v.addEventListener('pointermove',e=>{if(!p0||busy)return;const dx=e.clientX-p0[0],dy=e.clientY-p0[1];if(drag===false&&Math.hypot(dx,dy)<10)return;clearTimeout(hold);drag=dx/Math.min(W(),620)*2.3||.0001;V.drag&&V.drag(drag,dy/v.clientHeight*.6)});
+ const end=(e,tap)=>{clearTimeout(hold);const p=p0;p0=null;if(!p||!playing)return;if(drag!==false){if(!busy)settle();else drag=false;return}if(!tap)return;const c=V.pick?V.pick(e.clientX,e.clientY):-1;if(c>=0&&c!==G.pos)go(c)};
+ v.addEventListener('pointerup',e=>end(e,true));v.addEventListener('pointercancel',e=>end(e,false))}
+$('tl').onclick=()=>look(-1);$('tr').onclick=()=>look(1);
+addEventListener('keydown',e=>{if(!playing||document.querySelector('.sheet:not([hidden])'))return;const k=e.key;if(k==='ArrowUp'){const n=next(G.pos,G.dir);n<0?say('A wall.'):go(n)}else if(k==='ArrowLeft')look(-1);else if(k==='ArrowRight')look(1);else if(k==='ArrowDown')look(2);else return;e.preventDefault()});
+
+/* ---------- THE LESSON: a real room, one thing at a time ---------- */
+const LES=[
+ {h:'Walk',p:'Tap the pale tile in front of you.',do:'walk',c:38},
+ {h:'Look',p:'Drag your finger across the room to turn. Then let go.',do:'look'},
+ {h:'Count',p:'Take another step. A number will show at your feet.',do:'walk',c:31},
+ {h:'Listen',p:'One. So one of them stands beside you. Press Listen to hear where.',do:'listen'},
+ {h:'Mark',p:'He knocked ahead of you, on the right. Hold your finger on that tile to cross it out.',do:'mark',c:25},
+ {h:'Step past him',p:'Never touch him. The tile straight ahead is safe.',do:'walk',c:24},
+ {h:'Read',p:'Every room hides three pages. Take this one.',do:'walk',c:17},
+ {h:'Trust the canary',p:'The yellow strokes above are his song. Fewer strokes, nearer danger. Step on.',do:'walk',c:10},
+ {h:'Leave',p:'He sings in full. You are clear of them. Go out by the door.',do:'walk',c:3}];
+let lesson=0,kept=null,after=null;
+function teach(then){audio();kept=G;after=then;lesson=0;chalkOn=false;
+ G={tut:1,r:7,night:0,t:0,moved:0,pos:45,dir:0,walls:[29,33,14],items:[17],got:[],mon:[25],lies:[],seen:{},marks:[],listens:4,bird:true,door:3,dark:-1};read(G);
+ enter();$('app').className='tut';$('cap').textContent='';clearTimeout(capT);$('lesson').hidden=$('skip').hidden=$('hand').hidden=false;card()}
+function card(){const l=LES[lesson];$('lH').textContent=l.h;$('lP').textContent=l.p;$('lD').innerHTML='<b></b>'.repeat(lesson+1)+'<u></u>'.repeat(LES.length-lesson-1);$('hand').className={look:'drag',mark:'hold'}[l.do]||'';draw()}
+function advance(){if(!G||!G.tut)return;busy=false;if(++lesson>=LES.length)return untutor(false);snd.sing(1);V.sing=performance.now()+500;card()}
+function tutOK(k,i){const l=LES[lesson];if(l.do===k&&(l.c===undefined||i===undefined||l.c===i))return true;cc({walk:'follow the hand',look:'drag across the room',listen:'press Listen',mark:'hold your finger on the tile'}[l.do],2200);return false}
+const tutLook=()=>{if(LES[lesson].do==='look')advance()};
+async function tutArrive(){read(G);birdSaid=-1;const it=G.items.includes(G.pos);if(it)G.got.push(G.pos);draw();
+ if(it){snd.paper();await new Promise(res=>{$('nT').textContent='A page';$('nB').textContent='Not every page is about the dead. This one only says: well done.';btns($('nR'),[['Keep it',()=>{hide('note');res()},'go']]);show('note')})}
+ if(!G||!G.tut)return;advance()}
+function untutor(skipped){if(!G||!G.tut)return;hide('note');$('lesson').hidden=$('skip').hidden=$('hand').hidden=true;G=kept;S.seenHow=true;Object.assign(S,{tipL:1,tipD:1,tips:{...(S.tips||{}),...(skipped?{}:{zero:1,near:1,drag:1})}});save();const go2=after||home;if(!skipped)snd.door();home();
+ if(skipped){go2!==home&&go2();return}$('howOk').onclick=()=>{hide('how');go2!==home&&go2()};show('how')}
+{const h=$('hand');const f=()=>{requestAnimationFrame(f);if(h.hidden||!G||!G.tut||!V.project)return;const l=LES[lesson],b=$('listen').getBoundingClientRect();h.style.visibility=busy||!$('note').hidden?'hidden':'visible';const[x,y]=l.do==='look'?[innerWidth/2,innerHeight*.47]:l.do==='listen'?[b.left+b.width/2,b.top-34]:V.project(l.c);h.style.left=x+'px';h.style.top=y+'px';if(l.do==='listen')h.style.top=b.top+18+'px'};f()}
+function enter(){audio();swAt=0;hush=0;for(const k of['head','acts'])$(k).hidden=true;for(const k of['desk','mapw','strip','song','tl','tr','quit'])$(k).hidden=false;$('app').className='';playing=true;V.clear&&V.clear();birdSaid=-1;singAt=performance.now()+900;ghostAt=performance.now()+14000;V.build(G);V.size();draw();
+ say(G.t?'The room waited for you.':G.night===0?'Tap a pale tile to step.':G.night===2?'From tonight, some of the numbers lie.':STORY[G.night][0]+'.',7000,G.t?'':G.night===0?'walk':G.night===2?'canary':'page');busy=false}
+function begin(){audio();if(!G){G=make(today()+S.k*977,S.night)}
+ if(!S.seenHow)return teach(enter);enter()}
+function home(){stopSwell();musicOff();musAt=0;playing=false;busy=false;for(const k of['head','acts'])$(k).hidden=false;for(const k of['desk','mapw','strip','song','tl','tr','quit'])$(k).hidden=true;bigMap(false);$('app').className='off';$('cap').textContent='';$('sub').textContent='';if(A.ctx)A.drone.gain.setTargetAtTime(.2,now(),.8);V.face(false);if(V.title){V.clear();V.title()}V.size();
+ const done=S.last===today()&&!G;$('play').textContent=S.end?'Restart the story':G?'Return to the room':done?'Open the next room now':'Enter the room';
+ $('lead').textContent=S.end?'The story is over. The pages are in the notebook.':done?'Tonight\'s room is done. The next one opens at midnight, but in this prototype you can go in now.':`The numbers on the floor may lie. The canary never does.\u2003Night ${ROM[S.night]} of VII.`}
+$('play').onclick=()=>{if(S.end){wipe();return}if(!G&&S.last===today())S.k++;begin()};
+$('quit').onclick=()=>{if(!busy)home()};
+function grid(){let s='';for(let y=0;y<N;y++){for(let x=0;x<N;x++){const i=id(x,y);s+=i===G.door?'▓':G.seen[i]?'█':'░'}s+='\n'}return s}
+function finish(won){
+ stopSwell();musicOff();musAt=0;const g=G,n=g.night,d=new Date(),day=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),txt=`Whitedamp, ${day}, night ${ROM[n]}\n${won?(g.bird?'Got out with the canary':'Got out without the canary'):'Never came out'}, ${g.t} ${g.t===1?'step':'steps'}\n${grid()}`;
+ if(won){snd.door();for(let i=1;i<=g.got.length;i++)S.found[n+'-'+i]=1}else snd.eleven();
+ S.last=today();G=null;S.G=null;playing=false;const lastWon=won&&n===6;if(n<6)S.night++;save();
+ setTimeout(()=>{busy=false;$('eT').textContent=won?'You came out.':'You stayed in the fog.';
+  $('eB').textContent=won?(g.got.length===3?'You brought back all three pages.':g.got.length?`You brought back ${g.got.length} of 3 pages. The rest are lost.`:'You brought back no pages.')+(g.bird?' The canary is still singing.':' The cage is empty.'):'This room\'s pages stayed in there with you. '+(n<6?'Tomorrow there is another room, and the story will be missing these pages.':'Shaft 2 is still open. You can try again.');
+  {const[a,b,...g]=txt.split('\n'),p=document.createElement('p'),e=document.createElement('pre');p.textContent=a.replace(/^Whitedamp, /,'')+'. '+b+'.';e.textContent=g.join('\n').trimEnd();$('share').replaceChildren(p,e)}
+  if(lastWon)btns($('eR'),[['Open the shift book',()=>{hide('end');choose()},'go']]);
+  else btns($('eR'),[['Continue',()=>{hide('end');home()},'go'],['Copy result',async e=>{try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied'}catch(x){e.target.textContent='Select the text to copy it'}}],['Notebook',()=>book()]]);
+  show('end')},won?900:2600)}
+function choose(){const k=Object.keys(S.found).length;$('nT').textContent='The twelfth line';$('nB').textContent='Eleven lights wait behind you. No one speaks. You have the key in one hand and the pen in the other.';
+ const end=(t,b,e)=>{S.end=e;save();$('nT').textContent=t;$('nB').textContent=b;btns($('nR'),[['The end',()=>{hide('note');home()},'go']])};
+ btns($('nR'),[['Sign them out',()=>{snd.eleven();end('Eleven out',(k>=15?'You write the eleven names without looking at the book. ':'You write the names you remember. Two of them stay at the door, waiting for theirs. ')+'The lights pass you, one by one, and go out outside. In the morning there is no fog. In the book, your line is still open.','sign')},'go'],['Shut the gate',()=>{snd.door();end('Again','The key turns the way your hand already knew. The knocking stops. You go home and turn the radio up. That night, in the kitchen pipe: twelve.','close')}]]);show('note')}
+function book(){$('bI').textContent=`${Object.keys(S.found).length} of 21 pages.`;$('bL').replaceChildren(...STORY.slice(0,Math.min(7,S.night+(S.end||S.found['6-1']?1:0))).map((s,n)=>{const d=document.createElement('div'),h=document.createElement('h3');h.textContent=`Night ${ROM[n]}. ${s[0]}`;d.append(h);for(let i=1;i<4;i++){const p=document.createElement('p');if(S.found[n+'-'+i]){const b=document.createElement('b');b.textContent=s[i][0]+'. ';p.append(b,s[i][1])}else{p.className='gone';p.textContent='Page lost.'}d.append(p)}return d}));if(!S.night&&!S.end)$('bI').textContent='Still blank.';show('book')}
+function wipe(){S={...S,night:0,k:S.k+1,last:0,found:{},end:'',G:null,sour:0};G=null;save();hide('book');home()}
+$('bookBtn').onclick=book;$('howBtn').onclick=()=>teach(home);$('skip').onclick=()=>untutor(true);document.querySelector('[data-x=book]').onclick=()=>hide('book');
+{let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='Erase everything? Tap again';setTimeout(()=>{sure=0;e.target.textContent='Restart the story'},4000)}else{sure=0;e.target.textContent='Restart the story';wipe()}}}
+const capLbl=()=>{$('capt').textContent='Sound captions: '+(S.caps?'on':'off');$('capt').setAttribute('aria-pressed',S.caps)};$('capt').onclick=()=>{S.caps=!S.caps;save();capLbl()};
+document.addEventListener('visibilitychange',()=>{if(A.ctx)document.hidden?A.ctx.suspend():A.ctx.resume()});
+const start=d=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}if(d&&d.S)S={...S,...d.S};G=S.G;capLbl();home()};
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S:JSON.parse(JSON.stringify(S))}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+window.__nev={musicOn,small,TINY,tone,hiss,swell,RISE,A,audio,LES,get lesson(){return lesson},make,creep,solvable,count,read,get G(){return G},get S(){return S},V};
+}
+</script>
+<!-- Coati: what the app asks of every game. Outside the Coati none of this shows or runs. -->
+<script>
+{
+let c=null;try{c=parent!==window&&parent.coati}catch(e){}
+if(c){
+ const a=document.getElementById('app');
+ // The Coati asks before leaving, and pauses the room meanwhile (back to the title, the room is kept)
+ window.coatiPausa=()=>{const q=document.getElementById('quit');if(!q.hidden&&!a.classList.contains('tut')&&!document.querySelector('.sheet:not([hidden])'))q.click()};
+ for(const e of['gesturestart','dblclick','contextmenu'])addEventListener(e,x=>x.preventDefault(),{passive:false});
+ addEventListener('pointerup',()=>{try{parent.coatiToque&&parent.coatiToque()}catch(e){}},{passive:true});
+ // iPhone: a drag that starts on the screen edge is the system's 'back' swipe; the room keeps it (pointer events still arrive)
+ document.getElementById('view').addEventListener('touchstart',e=>{const x=e.changedTouches[0].clientX;if(e.cancelable&&(x<24||x>innerWidth-24))e.preventDefault()},{passive:false});
+ const ok=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>c.pronto()));
+ Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,2500))]).then(ok,ok);
+}}
+</script>
+<style>#lingua{font:700 18px var(--goth);color:var(--silver);padding:0 12px}</style>
+<script>
+// Portuguese on top of the original: the game still writes English, and this swaps the words before they are drawn.
+// The choice is shared with the other Coati games (parent.coati.lingua); on its own the game remembers it.
+{
+const T={
+'Enter the room':'Entrar no quarto','Return to the room':'Voltar ao quarto','Open the next room now':'Abrir já o quarto seguinte','Restart the story':'Recomeçar a história','Come back at midnight':'Volta à meia-noite',
+'How to play':'Como se joga','Notebook':'Caderno','Sound captions: on':'Legendas dos sons: sim','Sound captions: off':'Legendas dos sons: não','Exit':'Sair',
+'For headphones, and a dark room.':'Para ouvir com auscultadores, às escuras.','Contains sudden frights and loud sounds.':'Tem sustos e sons fortes.',
+'The numbers on the floor may lie. The canary never does.':'Os números no chão podem mentir. O canário nunca mente.','The numbers on the floor may lie.':'Os números no chão podem mentir.','The canary never does.':'O canário nunca mente.',
+'The story is over.':'A história acabou.','The pages are in the notebook.':'As páginas estão no caderno.','Tonight\'s room is done.':'O quarto desta noite está feito.',
+'The next one opens at midnight, but in this prototype you can go in now.':'O seguinte abre à meia-noite, mas neste protótipo já podes entrar.','The next one opens at midnight.':'O seguinte abre à meia-noite.',
+'Close':'Fechar','Skip':'Saltar','Listen':'Escutar','Mark':'Marcar','Remember':'Não esqueças','Walk':'Andar','Count':'Contar','Trust him':'Confia nele','Don\'t touch':'Não toques','I will':'Combinado',
+'Tap a pale tile. Drag to turn. Take the three pages, then reach the door.':'Toca num ladrilho claro. Arrasta para rodar. Apanha as três páginas e chega à porta.',
+'The number at your feet is how many of them stand around you. Old ones fade when they move.':'O número a teus pés diz quantos deles estão à tua volta. Os antigos apagam-se quando eles se mexem.',
+'He sings when the air is clear. From the third night, numbers lie. He sings off-key when they do.':'Canta quando o ar está limpo. A partir da terceira noite, os números mentem. Nessa altura ele desafina.',
+'Hear where they knock. Four times in each room.':'Ouve onde batem. Quatro vezes em cada quarto.','Cross out a tile you must not enter. You can also hold your finger on it.':'Risca um ladrilho que não podes pisar. Também podes manter lá o dedo.',
+'Touch one and you lose the canary. Touch another and you stay, with that room\'s pages.':'Toca num e perdes o canário. Toca noutro e ficas lá, com as páginas desse quarto.',
+// lesson
+'Look':'Olhar','Step past him':'Passa por ele','Read':'Ler','Trust the canary':'Confia no canário','Leave':'Sair',
+'Tap the pale tile in front of you.':'Toca no ladrilho claro à tua frente.','Drag your finger across the room to turn. Then let go.':'Arrasta o dedo pelo quarto para rodar. Depois larga.',
+'Take another step. A number will show at your feet.':'Dá mais um passo. Vai aparecer um número a teus pés.','One. So one of them stands beside you. Press Listen to hear where.':'Um. Quer dizer que há um deles ao teu lado. Carrega em Escutar para ouvir onde.',
+'He knocked ahead of you, on the right. Hold your finger on that tile to cross it out.':'Bateu à tua frente, à direita. Mantém o dedo nesse ladrilho para o riscar.','Never touch him. The tile straight ahead is safe.':'Nunca lhe toques. O ladrilho mesmo em frente é seguro.',
+'Every room hides three pages. Take this one.':'Cada quarto esconde três páginas. Apanha esta.','The yellow strokes above are his song. Fewer strokes, nearer danger. Step on.':'Os traços amarelos lá em cima são o canto dele. Menos traços, mais perto o perigo. Avança.',
+'He sings in full. You are clear of them. Go out by the door.':'Canta com toda a força. Estás longe deles. Sai pela porta.',
+'follow the hand':'segue a mão','drag across the room':'arrasta pelo quarto','press Listen':'carrega em Escutar','hold your finger on the tile':'mantém o dedo no ladrilho',
+'A page':'Uma página','Not every page is about the dead. This one only says: well done.':'Nem todas as páginas falam dos mortos. Esta só diz: muito bem.','Keep it':'Guardar',
+// in the room
+'The room waited for you.':'O quarto esperou por ti.','Tap a pale tile to step.':'Toca num ladrilho claro para andar.','From tonight, some of the numbers lie.':'A partir desta noite, alguns números mentem.',
+'One step at a time. Tap a pale tile.':'Um passo de cada vez. Toca num ladrilho claro.','There is furniture in the way.':'Há um móvel no caminho.','You crossed that tile out. Remove the mark first.':'Riscaste esse ladrilho. Tira primeiro a marca.',
+'This number lies. The canary knows.':'Este número mente. O canário sabe.','Nought. No one is beside you.':'Zero. Não há ninguém ao teu lado.','Drag to look around.':'Arrasta para olhar em volta.',
+'One of them is beside you. Listen before you step.':'Há um deles ao teu lado. Escuta antes de andar.','When he stops singing, do not guess.':'Quando ele se calar, não tentes adivinhar.',
+'You have the three pages. Leave this room.':'Tens as três páginas. Sai deste quarto.','The door':'A porta','There is still a page in here. If you leave, it is lost.':'Ainda há uma página aqui dentro. Se saíres, perde-se.','Go back':'Voltar atrás',
+'The number beneath you has changed.':'O número debaixo de ti mudou.','The canary is dead. He will not sing again.':'O canário morreu. Não volta a cantar.','Silence. No one stands beside you.':'Silêncio. Não há ninguém ao teu lado.',
+'Tap a tile to cross it out.':'Toca num ladrilho para o riscar.','Tap to walk again.':'Toca para voltar a andar.','A wall.':'Uma parede.',
+// captions
+'nothing':'nada','the canary sings':'o canário canta','the canary sings low':'o canário canta baixinho','the canary scarcely chirps':'o canário mal pia','the canary is silent':'o canário calou-se','the canary sings false':'o canário desafina',
+'a single knock, far away':'uma só pancada, ao longe','the light dies. someone breathes':'a luz morre. alguém respira','a scream':'um grito',
+'a board creaks':'uma tábua range','a chain, far off':'uma corrente, ao longe','nails on wood':'unhas na madeira','wind under the door':'vento debaixo da porta','the mine groans':'a mina geme','a whisper':'um sussurro','a breath':'uma respiração','a drop falls':'cai uma gota',
+'voices gather':'juntam-se vozes','metal is dragged closer':'arrastam metal, cada vez mais perto','whispers, more and more':'sussurros, cada vez mais','footsteps, running, behind you':'passos a correr, atrás de ti','something climbs the pipes':'alguma coisa sobe pelos canos','breathing, at your ear':'uma respiração, ao teu ouvido','the ground groans':'o chão geme','a long howl under the door':'um uivo comprido debaixo da porta',
+'ahead':'à tua frente','behind you':'atrás de ti','on your right':'à tua direita','on your left':'à tua esquerda',
+// results
+'You came out.':'Saíste.','You stayed in the fog.':'Ficaste no nevoeiro.','You brought back all three pages.':'Trouxeste as três páginas.','You brought back no pages.':'Não trouxeste nenhuma página.','The rest are lost.':'As outras perderam-se.',
+'The canary is still singing.':'O canário ainda canta.','The cage is empty.':'A gaiola está vazia.','This room\'s pages stayed in there with you.':'As páginas deste quarto ficaram lá dentro contigo.',
+'Tomorrow there is another room, and the story will be missing these pages.':'Amanhã há outro quarto, e à história vão faltar estas páginas.','Shaft 2 is still open.':'O Poço 2 continua aberto.','You can try again.':'Podes tentar outra vez.',
+'Open the shift book':'Abrir o livro de turnos','Continue':'Continuar','Copy result':'Copiar resultado','Copied':'Copiado','Select the text to copy it':'Seleciona o texto para o copiar',
+'Got out with the canary':'Saiu com o canário','Got out without the canary':'Saiu sem o canário','Never came out':'Não chegou a sair',
+'Still blank.':'Ainda em branco.','Page lost.':'Página perdida.','Erase everything? Tap again':'Apagar tudo? Toca outra vez',
+// the end
+'The twelfth line':'A décima segunda linha','Eleven lights wait behind you. No one speaks. You have the key in one hand and the pen in the other.':'Onze luzes esperam atrás de ti. Ninguém fala. Tens a chave numa mão e a caneta na outra.','The end':'Fim','Sign them out':'Assinar a saída deles','Shut the gate':'Fechar o portão',
+'Eleven out':'Saíram onze','You write the eleven names without looking at the book.':'Escreves os onze nomes sem olhar para o livro.','You write the names you remember.':'Escreves os nomes de que te lembras.','Two of them stay at the door, waiting for theirs.':'Dois ficam à porta, à espera do seu.',
+'The lights pass you, one by one, and go out outside.':'As luzes passam por ti, uma a uma, e apagam-se lá fora.','In the morning there is no fog.':'De manhã não há nevoeiro.','In the book, your line is still open.':'No livro, a tua linha continua por fechar.',
+'Again':'Outra vez','The key turns the way your hand already knew. The knocking stops. You go home and turn the radio up. That night, in the kitchen pipe: twelve.':'A chave roda para o lado que a tua mão já sabia. As pancadas param. Vais para casa e pões o rádio mais alto. Nessa noite, no cano da cozinha: doze.',
+// the story
+'The telegram room':'O quarto do telegrama','Telegram':'Telegrama','YOUR FATHER IS DEAD. THE HOUSE IS YOURS. DO NOT SLEEP IN IT.':'O TEU PAI MORREU. A CASA É TUA. NÃO DURMAS NELA.',
+'Shift book, 12 November 1961':'Livro de turnos, 12 de novembro de 1961','Eleven names in the column for going down. In the column for coming up, nothing.':'Onze nomes na coluna de quem desceu. Na coluna de quem subiu, nada.',
+'Note tied to the cage':'Bilhete atado à gaiola','While he sings, the air is good. When he stops, don\'t run. Count.':'Enquanto ele canta, o ar é bom. Quando se calar, não corras. Conta.',
+'The gatekeeper\'s room':'O quarto do guarda','Key with a tag':'Chave com etiqueta','SHAFT 2. Gatekeeper only. The gatekeeper was my father.':'POÇO 2. Só para o guarda. O guarda era o meu pai.',
+'Letter from the Company':'Carta da Companhia','The collapse left no survivors. The knocking heard in the pipes is water settling.':'O desabamento não deixou sobreviventes. As pancadas que se ouvem nos canos são a água a assentar.',
+'Page from my father\'s diary':'Página do diário do meu pai','Water does not knock in elevens.':'A água não bate de onze em onze.',
+'The room of numbers':'O quarto dos números','A child\'s drawing':'Desenho de criança','Eleven men with lights on their foreheads. In front of them, someone small, with no face.':'Onze homens com luzes na testa. À frente deles, alguém pequeno, sem cara.',
+'Scratched into the wall, at knee height':'Riscado na parede, à altura do joelho','he counts wrong on purpose':'ele conta mal de propósito',
+'I write false numbers on the floor. Until they know how many they are, they can\'t stop counting themselves. While they count, they don\'t come up.':'Escrevo números falsos no chão. Enquanto não souberem quantos são, não param de se contar. Enquanto contam, não sobem.',
+'The room of boots':'O quarto das botas','Eleven pairs of boots':'Onze pares de botas','Polished this morning. The polish is still soft. There is a twelfth pair. Child size.':'Engraxadas esta manhã. A graxa ainda está mole. Há um décimo segundo par. Tamanho de criança.',
+'Receipt':'Recibo','Received from the Company, four thousand, to state that I heard nothing. Signed by every neighbour on the street.':'Recebi da Companhia quatro mil, para declarar que não ouvi nada. Assinado por todos os vizinhos da rua.',
+'A letter never sent':'Uma carta que nunca seguiu','It lasted nine days. At night the whole village turned the radio up.':'Durou nove dias. À noite, a aldeia inteira punha o rádio mais alto.',
+'The infirmary':'A enfermaria','Medical record':'Ficha médica','Child, six years old. Found at the gate of Shaft 2 holding a key. Does not speak. Only counts to eleven.':'Criança, seis anos. Encontrada ao portão do Poço 2 com uma chave na mão. Não fala. Só conta até onze.',
+'Torn photograph':'Fotografia rasgada','My father beside me, 1961. On the back: "doesn\'t remember. leave it that way."':'O meu pai ao meu lado, 1961. No verso: «não se lembra. é deixar estar assim.»',
+'Bottom of the cage':'Fundo da gaiola','A date, engraved: 1961. Canaries live ten years. This one never stopped singing.':'Uma data gravada: 1961. Os canários vivem dez anos. Este nunca deixou de cantar.',
+'The engine house':'A casa das máquinas','I told them I was the one who shut the gate. A father says these things.':'Disse-lhes que fui eu quem fechou o portão. Um pai diz estas coisas.',
+'The key':'A chave','My hand closes around it by itself. It knows the weight. It knows which way it turns.':'A minha mão fecha-se sozinha à volta dela. Conhece-lhe o peso. Sabe para que lado roda.',
+'Marks on the pipe':'Marcas no cano','Eleven knocks. A pause. Then one more, weaker. That one isn\'t an answer. It\'s a question: are you still there?':'Onze pancadas. Uma pausa. Depois mais uma, mais fraca. Essa não é uma resposta. É uma pergunta: ainda aí estás?',
+'Shaft 2':'Poço 2','Shift book':'Livro de turnos','The ink on the last page is wet. There is a twelfth line. It has my name on it.':'A tinta da última página está fresca. Há uma décima segunda linha. Tem o meu nome.',
+'Eleven lamps set down on the floor':'Onze lanternas pousadas no chão','They never wanted to hurt me. All these years they were looking for whoever had the key.':'Nunca me quiseram fazer mal. Todos estes anos procuravam quem tinha a chave.',
+'The cage':'A gaiola','The door was always open. He stayed so I would hear them coming.':'A porta esteve sempre aberta. Ele ficou para que eu os ouvisse chegar.',
+// read aloud
+'Turn left':'Rodar para a esquerda','Turn right':'Rodar para a direita','Pause':'Pausa','Map of the room':'Mapa do quarto','Open the map':'Abrir o mapa','Close the map':'Fechar o mapa','The room. Tap a pale floor tile to step, drag to turn.':'O quarto. Toca num ladrilho claro para andar, arrasta para rodar.'};
+const MES={Jan:'jan',Feb:'fev',Mar:'mar',Apr:'abr',May:'mai',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'set',Sept:'set',Oct:'out',Nov:'nov',Dec:'dez'};
+const PAL={'you are here':'estás aqui',furniture:'móvel',page:'página',door:'porta',marked:'marcado'};
+const onde=s=>s.split('; ').map(p=>p.split(', ').map(x=>T[x]||x).join(', ')).join('; ');
+const REG=[
+ [/^(.+), (right|left)$/,(_,a,l)=>`${T[a]||a}, à ${l==='right'?'direita':'esquerda'}`],
+ [/^Night ([IV]+) of VII\.$/,(_,n)=>`Noite ${n} de VII.`],
+ [/^Night ([IV]+)\. (.+)$/,(_,n,q)=>`Noite ${n}. ${T[q]||q}`],
+ [/^(\d+) of 21 pages\.$/,(_,n)=>`${n} de 21 páginas.`],
+ [/^(\d) of them are beside you\. Listen before you step\.$/,(_,n)=>`Há ${n} deles ao teu lado. Escuta antes de andar.`],
+ [/^There are still (\d) pages in here\. If you leave, they are lost\.$/,(_,n)=>`Ainda há ${n} páginas aqui dentro. Se saíres, perdem-se.`],
+ [/^You brought back (\d) of 3 pages\.$/,(_,n)=>`Trouxeste ${n} de 3 páginas.`],
+ [/^something drags itself (.+)$/,(_,a)=>'alguma coisa arrasta-se '+onde(a)],
+ [/^knocking(:?) (.+)$/,(_,p,a)=>`batem${p} ${onde(a)}`],
+ [/^(\d) left$/,(_,n)=>`faltam ${n}`],
+ [/^(\d+) (\w+), night ([IV]+)\. (.+), (\d+) steps?\.$/,(_,d,m,n,q,k)=>`${d} de ${MES[m]||m}, noite ${n}. ${T[q]||q}, ${k} ${k==='1'?'passo':'passos'}.`],
+ [/^Whitedamp, (\d+) (\w+), night ([IV]+)$/,(_,d,m,n)=>`Whitedamp, ${d} de ${MES[m]||m}, noite ${n}`],
+ [/^(.+), (\d+) steps?$/,(_,q,k)=>`${T[q]||q}, ${k} ${k==='1'?'passo':'passos'}`],
+ [/^Column (\d), row (\d)(.*)$/,(_,x,y,r)=>`Coluna ${x}, linha ${y}`+r.split(', ').map(p=>PAL[p]||p.replace(/^number/,'número')).join(', ')]];
+const uma=s=>{if(Object.hasOwn(T,s))return T[s];for(const[r,f]of REG)if(r.test(s))return s.replace(r,f);const m=/^(.+)\.$/.exec(s);return m&&Object.hasOwn(T,m[1])?T[m[1]]+'.':null};
+const faltas=new Set();
+const troca=s=>{const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),c=m[2];if(!/[A-Za-z]{2}/.test(c)||c==='Whitedamp')return s;let r=uma(c);
+ if(r===null){const p=c.split(/(?<=[.?!])(\s+)/),q=p.map((x,i)=>i%2?x:uma(x));if(!q.includes(null))r=q.join('')}
+ if(r===null){faltas.add(c);return s}return m[1]+r+m[3]};
+let pai=null;try{pai=parent!==window&&parent.coati&&parent.coati.lingua?parent.coati:null}catch(e){}
+const K='coati-lingua';let pt=false;
+try{const l=pai?pai.lingua():localStorage.getItem(K);pt=l?l==='pt':/^pt/i.test(navigator.language||'')}catch(e){}
+const MEU='data-lingua',antes=new WeakMap();   // what the game wrote, and what we put there
+const no=n=>{if(n.parentElement&&n.parentElement.closest('script,style,['+MEU+']'))return;const v=antes.get(n),en=v&&v[1]===n.data?v[0]:n.data,x=pt?troca(en):en;antes.set(n,[en,x]);if(n.data!==x)n.data=x};
+const rot=new WeakMap(),nome=e=>{const a=e.getAttribute('aria-label');if(a===null||e.hasAttribute(MEU))return;const v=rot.get(e),en=v&&v[1]===a?v[0]:a,x=pt?troca(en):en;rot.set(e,[en,x]);if(a!==x)e.setAttribute('aria-label',x)};
+const tudo=r=>{if(r.nodeType===3)return no(r);if(r.nodeType!==1)return;nome(r);r.querySelectorAll('[aria-label]').forEach(nome);const w=document.createTreeWalker(r,4);while(w.nextNode())no(w.currentNode)};
+new MutationObserver(l=>{if(!pt)return;for(const m of l)if(m.type==='childList')m.addedNodes.forEach(tudo);else if(m.type==='characterData')no(m.target);else nome(m.target)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label']});
+const cap=document.getElementById('capt'),b=document.createElement('button');b.id='lingua';b.setAttribute(MEU,'');cap.after(b);
+const poe=()=>{document.documentElement.lang=pt?'pt-PT':'en';b.textContent=pt?'Língua: português':'Language: English';b.setAttribute('aria-label',pt?'Língua: português. Mudar para inglês':'Language: English. Change to Portuguese');tudo(document.body)};
+b.onclick=()=>{pt=!pt;const l=pt?'pt':'en';try{pai?pai.lingua(l):localStorage.setItem(K,l)}catch(e){}poe()};
+try{const c=navigator.clipboard,w=c.writeText.bind(c);c.writeText=t=>w(pt?t.split('\n').map(troca).join('\n'):t)}catch(e){}
+poe();window.__lingua={faltas,troca,T,diz:s=>pt?troca(s):s};
+}
+</script>
+</body>
+</html>

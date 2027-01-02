@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Coati</title>
+<meta name="description" content="Coati: one link, all the games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10150f">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coati"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Coati"><meta property="og:description" content="One link, all the games."><meta property="og:image" content="icones/icone-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" href="icones/icone-32.png">
+<link rel="stylesheet" href="coati.css">
+<style>
+:root{--topo:calc(66px + var(--c));--le:calc(26px + var(--e));--ld:calc(22px + var(--d));--espreita:126px;--cartao:clamp(136px,17vw,210px);--r:0}
+body{background:var(--fundo);transition:background .5s;overflow:hidden}
+#capas{position:fixed;inset:0 0 0 24%;z-index:0}
+#capas div{position:absolute;inset:0;background-size:cover;opacity:0;transition:opacity .55s;-webkit-mask:linear-gradient(90deg,transparent,#000 46%);mask:linear-gradient(90deg,transparent,#000 46%)}
+#capas .a{opacity:1}
+#ceu{position:fixed;inset:0 0 auto 0;height:calc(110px + var(--c));background:linear-gradient(#000b,transparent);z-index:1;pointer-events:none;opacity:.55}
+#chao{position:fixed;inset:auto 0 0 0;height:56%;background:linear-gradient(transparent,var(--fundo) 80%);z-index:1;pointer-events:none}
+#veu{position:fixed;inset:0;background:var(--fundo);opacity:calc(var(--r)*.9);z-index:1;pointer-events:none}
+#tudo{position:relative;z-index:2;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#tudo::-webkit-scrollbar{display:none}
+header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;height:var(--topo);padding:var(--c) var(--ld) 0 var(--le)}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fundo);opacity:calc(var(--r)*.96)}
+header>img{width:44px;height:44px}
+header b{font:700 25px/1 Cinzel,serif;letter-spacing:.05em;margin:0 auto 0 4px}
+header button{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 14px;font-weight:700;font-size:16px;background:#0009;color:var(--nata);white-space:nowrap}
+svg.t{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+#instala .c{display:none}
+#lingua{gap:9px}#lingua span{opacity:.62}html:lang(pt) #lingua [lang=pt],html:lang(en) #lingua [lang=en]{opacity:1;box-shadow:0 3px 0 var(--cor)}
+main{min-height:calc(100vh - var(--topo) - var(--espreita));min-height:calc(100dvh - var(--topo) - var(--espreita));display:flex;flex-direction:column;justify-content:center;padding:0 var(--ld) 10px var(--le);max-width:calc(min(30em,50vw) + var(--le) + var(--ld));box-sizing:border-box}
+h1{font:700 clamp(32px,10vh,68px)/1.06 Cinzel,serif;letter-spacing:.03em;filter:drop-shadow(0 2px 0 #000a)}
+h1 span{display:inline-block;color:transparent;background:linear-gradient(var(--claro) 18%,var(--cor) 82%);-webkit-background-clip:text;background-clip:text}
+h1 img{height:clamp(50px,21vh,170px);max-width:100%;object-fit:contain;object-position:0 50%;display:block;margin-left:-6px}
+.lema{font-style:italic;font-size:clamp(17px,4.4vh,25px);margin:.2em 0 .3em}
+.desc{font-size:clamp(15px,3.9vh,20px);line-height:1.3;opacity:.88;text-wrap:pretty}
+.age{display:flex;align-items:center;gap:16px;margin-top:clamp(8px,2.6vh,22px)}
+#joga{background:var(--cor);color:#140b06;font:700 clamp(18px,4.6vh,23px)/1 Alegreya,serif;padding:clamp(12px,3.2vh,17px) clamp(28px,5vw,46px)}
+#joga:active{filter:brightness(1.15)}
+#info{font-size:15px;opacity:.8;line-height:1.25}
+/* filas: as curtas ficam lado a lado, as compridas correm para o lado */
+#filas{display:flex;flex-wrap:wrap;gap:20px 0;padding:0 0 calc(26px + var(--b))}
+.fila{max-width:100%;min-width:0}
+.fila h2{padding-left:var(--le);font:700 18px/1.2 Alegreya,serif;white-space:nowrap}
+.fila h2 button{padding:4px 0;font-weight:700;display:inline-flex;align-items:center;gap:7px;min-height:30px}
+.fila h2 svg{width:12px;height:12px;flex-basis:12px;opacity:.7}
+.corre{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:6px var(--ld) 6px var(--le);scroll-padding-left:var(--le);overscroll-behavior-x:contain}
+.corre::-webkit-scrollbar{display:none}
+.cartao{flex:0 0 auto;width:var(--cartao);aspect-ratio:16/8.4;position:relative;overflow:hidden;text-align:left;background:#0006;transition:box-shadow .2s}
+.cartao img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cartao span{position:absolute;inset:auto 0 0 0;padding:20px 8px 5px;font-weight:700;font-size:15px;line-height:1.1;background:linear-gradient(transparent,#000d)}
+.cartao i{position:absolute;top:0;left:0;padding:3px 8px 4px;font-style:normal;font-weight:700;font-size:13px;line-height:1;background:var(--jc);color:#140b06;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.cartao[aria-pressed=true]{box-shadow:0 0 0 3px var(--jc)}
+#mais{align-self:flex-end;margin:0 var(--ld) 6px var(--le);width:clamp(170px,24vw,240px);height:calc(var(--cartao)*.525);border:2px solid #f0e6d23d;padding:0 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.2;font-size:14px}
+#mais b{font-size:15px}
+/* procurar */
+#procura{position:fixed;inset:0;z-index:8;background:var(--fundo);display:flex;flex-direction:column;padding:calc(11px + var(--c)) 0 0}
+#procura .barra{display:flex;gap:10px;padding:0 var(--ld) 0 var(--le)}
+#procura label{flex:1;display:flex;align-items:center;gap:11px;background:#ffffff17;padding:0 14px;height:46px;min-width:0}
+#procura label:focus-within{box-shadow:inset 0 -3px 0 var(--cor)}
+#texto{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--nata);font:400 19px/1 Alegreya,serif;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
+#texto::placeholder{color:#f0e6d2a8}#texto::-webkit-search-cancel-button{display:none}
+#procura .barra button{width:46px;height:46px;display:grid;place-items:center;background:#ffffff17}
+#fichas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px var(--ld) 8px var(--le);flex:0 0 auto}
+#fichas::-webkit-scrollbar{display:none}
+#fichas button{flex:0 0 auto;height:40px;padding:0 16px;font-size:16px;font-weight:700;background:#ffffff14}
+#fichas button[aria-pressed=true]{background:var(--cor);color:#140b06}
+#corpo{flex:1;overflow-y:auto;padding:4px var(--ld) calc(20px + var(--b)) var(--le)}
+#corpo p{font-size:16px;opacity:.85;margin:2px 0 6px}
+#achados{display:flex;flex-wrap:wrap;gap:14px 12px;padding:4px 0}
+#folha,#adeus{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:18px}
+#folha{background:#080b07d9}
+#adeus{flex-direction:column;text-align:center;background:var(--fundo);gap:8px;font-size:19px}
+#adeus img{width:92px;height:92px}#adeus h2{font:700 27px/1.2 Cinzel,serif}#adeus button{margin-top:12px;padding:13px 28px;font-weight:700;background:#ffffff1c}
+#folha>div{background:#1c261b;border-top:5px solid var(--barro);padding:22px 26px;width:min(430px,100%);max-height:94vh;overflow:auto;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+#folha h2{font:700 22px/1.2 Cinzel,serif;margin-bottom:12px}
+#folha ol{list-style:none;padding:0}#folha li{display:flex;gap:14px;align-items:center;font-size:18px;line-height:1.25;padding:8px 0}
+#folha li svg{flex:0 0 34px;width:34px;height:34px}
+#folha button{margin-top:12px;background:var(--barro);padding:12px 24px;font-weight:700;font-size:17px;color:#fff}
+@media (orientation:portrait){
+ :root{--espreita:158px;--cartao:min(42vw,230px);--le:calc(20px + var(--e));--ld:calc(20px + var(--d))}
+ #capas{inset:0 0 34% 0}#capas div{-webkit-mask:linear-gradient(#000 52%,transparent);mask:linear-gradient(#000 52%,transparent)}
+ #ceu{opacity:1}#chao{height:66%;background:linear-gradient(transparent,var(--fundo) 44%)}
+ main{justify-content:flex-end;max-width:none;padding-bottom:16px}
+ h1{font-size:clamp(36px,11.5vw,64px)}h1 img{height:auto;max-height:26vh;width:min(100%,460px)}.lema{font-size:22px}.desc{font-size:18px}
+ .age{margin-top:16px;flex-wrap:wrap}#joga{font-size:21px;padding:16px 44px}
+ header b{font-size:20px}header>img{width:38px;height:38px}header button{padding:0 12px}
+ #abreProcura span,#sair span{display:none}#instala .l{display:none}#instala .c{display:inline}
+ header button{flex:none}html:lang(pt) #lingua [lang=en],html:lang(en) #lingua [lang=pt]{display:none}
+}
+@media (max-width:430px) and (orientation:portrait){header:has(#instala:not([hidden])) b{display:none}header>img{margin-right:auto}header b{margin-left:0}}
+@media (max-height:400px) and (orientation:landscape){h1 img{height:15vh}header>img{width:38px;height:38px}header b{font-size:21px}.desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media (pointer:fine){.corre,#fichas{scrollbar-width:thin;scrollbar-color:#fff4 transparent}.corre::-webkit-scrollbar,#fichas::-webkit-scrollbar{display:block;height:6px}.cartao:hover img{filter:brightness(1.15)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div id="capas" aria-hidden="true"></div><div id="ceu"></div><div id="chao"></div><div id="veu"></div>
+<div id="tudo">
+<header><img src="icones/coati.svg" alt=""><b>Coati</b>
+<button id="abreProcura" class="talho"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M15.500 15.500L21 21"/></svg><span data-t="procura"></span></button>
+<button id="instala" class="talho" hidden><span class="l" data-t="instala"></span><span class="c" data-t="instala2"></span></button>
+<button id="lingua" class="talho"><span lang="pt">PT</span><span lang="en">EN</span></button>
+<button id="sair" class="talho"><span data-t="sair"></span><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+<main aria-live="polite"><h1 id="nome"></h1><p class="lema" id="lema"></p><p class="desc" id="desc"></p><div class="age"><button id="joga" class="talho" hidden></button><p id="info"></p></div></main>
+<div id="filas"></div>
+</div>
+<div id="procura" hidden role="dialog" aria-modal="true">
+<div class="barra"><label class="talho"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M15.500 15.500L21 21"/></svg><input id="texto" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40"></label>
+<button id="fechaProcura" class="talho"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="fichas"></div><div id="corpo"><p id="conta" role="status"></p><div id="achados"></div></div></div>
+<div id="folha" hidden role="dialog" aria-modal="true" aria-labelledby="fT"><div><h2 id="fT"></h2><ol id="fL"></ol><button id="fecha" class="talho"></button></div></div>
+<div id="adeus" hidden><img src="icones/coati.svg" alt=""><h2 data-t="adeusT"></h2><p id="adeusP"></p><button id="volta" class="talho" data-t="volta2"></button></div>
+<script src="comum.js"></script><script src="entrada.js"></script>
+</body></html>
